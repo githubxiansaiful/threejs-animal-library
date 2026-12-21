@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sungsang Para — Restore Original Cow</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#edf4ee;
+  color:#24382b;
+  font:15px Arial,sans-serif;
+  padding:30px 16px;
+}
+main{
+  max-width:720px;
+  margin:30px auto;
+  background:white;
+  border:1px solid #dce8de;
+  border-radius:24px;
+  padding:30px;
+  box-shadow:0 12px 45px #264b3710;
+}
+h1{
+  font-size:26px;
+  margin:10px 0;
+}
+h2{
+  font-size:17px;
+  margin:0 0 12px;
+}
+p{line-height:1.6;color:#64776a}
+.logo{
+  font-weight:bold;
+  color:#247251;
+  font-size:19px;
+}
+.card{
+  background:#f6f9f6;
+  border:1px solid #dbe7dd;
+  border-radius:15px;
+  padding:18px;
+  margin:18px 0;
+}
+input{
+  width:100%;
+  font-size:14px;
+}
+input::file-selector-button{
+  background:#e2eee4;
+  color:#226d49;
+  border:0;
+  border-radius:8px;
+  padding:12px;
+  cursor:pointer;
+  font-weight:bold;
+  margin-right:12px;
+}
+button{
+  background:#247251;
+  color:white;
+  padding:15px 20px;
+  width:100%;
+  border:0;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+button:hover{background:#1b5a3e}
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+#save{
+  background:#155f9a;
+}
+#status{
+  white-space:pre-wrap;
+  font:13px/1.8 monospace;
+  background:#f4f7f4;
+  padding:16px;
+  margin-top:20px;
+  border-radius:12px;
+  overflow-wrap:anywhere;
+}
+.success{color:#176a41}
+.error{color:#b22424}
+.animals{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:18px 0;
+}
+.animal{
+  background:#edf5ed;
+  padding:13px;
+  border-radius:10px;
+  font-size:14px;
+}
+small{color:#728077}
+#previewBox{
+  display:none;
+  margin:20px auto;
+  max-width:1500px;
+}
+iframe{
+  width:100%;
+  height:80vh;
+  border:1px solid #d3e2d7;
+  border-radius:18px;
+  background:white;
+}
+@media(max-width:500px){
+  main{padding:20px}
+  .animals{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="logo">◆ Sungsang Para</div>
+  <h1>Restore Original Dairy Cow</h1>
+  <p>
+    Combine your original realistic cow with your existing
+    four-animal 3D Asset Library.
+  </p>
+
+  <div class="animals">
+    <div class="animal">🐄 Restore Dairy Cow</div>
+    <div class="animal">🐓 Preserve Deshi Rooster</div>
+    <div class="animal">🐱 Preserve Persian Cat</div>
+    <div class="animal">🐈 Preserve Deshi Cat</div>
+  </div>
+
+  <div class="card">
+    <h2>1. Existing four-animal library</h2>
+    <p>Select Sungsang-Para.html</p>
+    <input id="master" type="file" accept=".html,.htm">
+  </div>
+
+  <div class="card">
+    <h2>2. Original realistic cow</h2>
+    <p>Select asset-library.html</p>
+    <input id="original" type="file" accept=".html,.htm">
+  </div>
+
+  <button id="build">Restore Original Cow &amp; Preview</button>
+  <button id="save" disabled>Download Sungsang-Para.html</button>
+
+  <div id="status">Waiting for your two HTML files.</div>
+
+  <p>
+    <small>
+      Files are processed locally in your browser.
+      Your original files are not overwritten automatically.
+      The preview requires internet access for Three.js.
+    </small>
+  </p>
+</main>
+
+<div id="previewBox">
+  <iframe id="preview" sandbox="allow-scripts allow-downloads"></iframe>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let result='';
+let previewURL='';
+
+function log(message){
+  $('status').textContent+=message+'\n';
+}
+
+function requireText(text,needle,message){
+  if(!text.includes(needle)){
+    throw new Error(message);
+  }
+}
+
+function change(text,pattern,replacement,label){
+  const found=typeof pattern==='string'
+    ?text.includes(pattern)
+    :pattern.test(text);
+
+  if(!found){
+    throw new Error(
+      'Could not locate '+label+
+      '. Please select the original files.'
+    );
+  }
+
+  return text.replace(pattern,()=>replacement);
+}
+
+function normalize(text){
+  return text
+    .replace(/^\uFEFF/,'')
+    .replace(/\u00a0/g,' ')
+    .replace(/\r\n?/g,'\n');
+}
+
+function extractCow(text){
+  const start=text.indexOf('const CowKit=');
+
+  const endPattern=
+    /function\s+createCow\s*\(\s*options\s*\)\s*\{\s*return\s+CowKit\s*\(\s*options\s*\)\s*;?\s*\}/;
+
+  if(start<0){
+    throw new Error(
+      'Original CowKit was not found in the second file.'
+    );
+  }
+
+  const section=text.slice(start);
+  const end=section.match(endPattern);
+
+  if(!end){
+    throw new Error(
+      'The original cow source is incomplete.'
+    );
+  }
+
+  const cowCode=section.slice(0,end.index+end[0].length);
+
+  for(const item of [
+    "const ribs=loft",
+    "function interpolate",
+    "function surface",
+    "function acquire",
+    "pool.paint",
+    "foldedX",
+    "foldedY",
+    "tailRows",
+    "setMovementSpeed",
+    "setAnimationSpeed",
+    "animal_cow_01"
+  ]){
+    requireText(
+      cowCode,item,
+      'Missing original cow component: '+item
+    );
+  }
+
+  return cowCode;
+}
+
+function extractBehaviour(text){
+  const start=text.indexOf('class Behaviour');
+  const end=text.indexOf('// PREVIEW INTERFACE',start);
+
+  if(start<0||end<0){
+    throw new Error(
+      'Original cow behaviour controller was not found.'
+    );
+  }
+
+  const code=text.slice(start,end).trim();
+
+  requireText(
+    code,
+    'setMovementSpeed',
+    'Cow movement controller is incomplete.'
+  );
+
+  return code;
+}
+
+function integrate(master,original){
+
+  requireText(
+    master,
+    'function createAnimal',
+    'The first file must be your four-animal Sungsang-Para.html.'
+  );
+
+  for(const id of [
+    'animal_cow_01',
+    'animal_rooster_01',
+    'animal_cat_01',
+    'animal_cat_02'
+  ]){
+    requireText(
+      master,id,
+      'Animal is missing from the master: '+id
+    );
+  }
+
+  if(master.includes('const CowKit=')){
+    throw new Error(
+      'This master already contains CowKit. '+
+      'Select the original four-animal master instead.'
+    );
+  }
+
+  log('✓ Four-animal master verified.');
+
+  const cowCode=extractCow(original);
+
+  log('✓ Exact original CowKit extracted.');
+  log('✓ Anatomical body geometry found.');
+  log('✓ Original procedural coat textures found.');
+  log('✓ Original deformable legs and hooves found.');
+  log('✓ Original animation controller found.');
+
+  const behaviourCode=extractBehaviour(original);
+
+  log('✓ Original cow behaviour extracted.');
+
+  let html=master;
+
+  // Keep the original CowKit completely independent.
+  // The master imports Three.js as T.
+  // CowKit expects the name THREE.
+
+  const adapter=`
+
+// ============================================
+// ORIGINAL REALISTIC COW — LIBRARY ADAPTER
+// ============================================
+
+function createOriginalCowForLibrary(quality){
+
+  const animal=createCow({
+    scale:1,
+    seed:123,
+    quality:String(quality).toLowerCase(),
+    coat:'black-white'
+  });
+
+  const joints=animal.joints;
+
+  animal.parts=[];
+  animal.bones=[];
+  animal.legs=[];
+
+  animal.root.traverse(object=>{
+    if(object.isMesh){
+      animal.parts.push(object);
+    }
+  });
+
+  function link(a,b){
+    if(joints[a]&&joints[b]){
+      animal.bones.push([
+        joints[a],joints[b]
+      ]);
+    }
+  }
+
+  for(const id of [
+    'frontL','frontR','rearL','rearR'
+  ]){
+
+    link(id+'Hip',id+'Knee');
+    link(id+'Knee',id+'Ankle');
+    link(id+'Ankle',id+'Hoof');
+    link(id+'Hip','neck');
+
+    animal.legs.push({
+      hip:joints[id+'Hip'],
+      knee:joints[id+'Knee'],
+      ankle:joints[id+'Ankle'],
+      foot:joints[id+'Hoof']
+    });
+  }
+
+  link('neck','head');
+  link('head','jaw');
+  link('rearLHip','tailTip');
+
+  // The master already scales dt using the speed slider.
+  // Keep the internal multiplier at 1 to avoid double speed.
+  animal.setAnimationSpeed(1);
+
+  return animal;
+}
+
+`;
+
+  const factoryPattern=
+    /function\s+createAnimal\s*\(\s*type\s*,\s*quality\s*=\s*['"]High['"]\s*\)\s*\{/;
+
+  const factory=html.match(factoryPattern);
+
+  if(!factory){
+    throw new Error(
+      'The animal factory does not match the supplied master.'
+    );
+  }
+
+  const replacement=
+    '\nconst THREE=T;\n\n'+
+    '// ORIGINAL COWKIT SOURCE\n'+
+    cowCode+
+    '\n\n'+
+    behaviourCode+
+    '\n\nlet originalCowBehaviour=null;\n'+
+    adapter+
+    '\n'+factory[0]+
+    '\n  if(type==="cow"){\n'+
+    '    return createOriginalCowForLibrary(quality);\n'+
+    '  }\n';
+
+  html=change(
+    html,
+    factoryPattern,
+    replacement,
+    'animal factory'
+  );
+
+  // Remove only the obsolete simplified cow construction.
+  // Leave the rooster and both cat construction blocks intact.
+
+  const oldCowStart=html.indexOf(
+    '// ASSET 001 — DAIRY COW'
+  );
+
+  const roosterStart=html.indexOf(
+    '// ASSET 002 — DESHI ROOSTER',
+    oldCowStart
+  );
+
+  if(oldCowStart<0||roosterStart<0){
+    throw new Error(
+      'Could not identify the old simplified cow section.'
+    );
+  }
+
+  html=
+    html.slice(0,oldCowStart)+
+    '// ASSET 001 is provided by original CowKit above.\n\n  '+
+    html.slice(roosterStart);
+
+  log('✓ Simplified cow construction removed.');
+  log('✓ Original CowKit connected to the model selector.');
+  log('✓ Skeleton and wireframe compatibility added.');
+
+  // Set the original cow as the initial model.
+
+  html=change(
+    html,
+    /<option\s+value=["']cow["']\s*>/,
+    '<option value="cow" selected>',
+    'cow dropdown option'
+  );
+
+  html=change(
+    html,
+    /<option\s+value=["']deshi["']\s+selected(?:=["'][^"']*["'])?\s*>/,
+    '<option value="deshi">',
+    'Deshi Cat dropdown option'
+  );
+
+  html=change(
+    html,
+    /let\s+currentType\s*=\s*['"]deshi['"]\s*;/,
+    "let currentType='cow';",
+    'initial model'
+  );
+
+  html=change(
+    html,
+    /center\s*:\s*\[\s*\.26\s*,\s*\.92\s*,\s*0\s*\]\s*,\s*distance\s*:\s*5\.1\s*,/,
+    'center:[.21,.89,0],\n  distance:4.79,',
+    'original cow camera focus'
+  );
+
+  // Restore original cow camera offsets.
+
+  html=change(
+    html,
+    /offset\.normalize\(\)\.multiplyScalar\(cfg\.distance\)\s*;/,
+    `
+  if(currentType==='cow'){
+    offset.set(...({
+      Free:[2.38,.39,-4.14],
+      Front:[4.4,.42,0],
+      Side:[0,.37,-5],
+      Rear:[-4.4,.42,0]
+    })[name]);
+  }else{
+    offset.normalize().multiplyScalar(cfg.distance);
+  }
+`,
+    'camera offsets'
+  );
+
+  html=change(
+    html,
+    /const\s+gutter\s*=\s*mobile\s*\|\|\s*clean\s*\?\s*0\s*:\s*335\s*;/,
+    `
+  const gutter=mobile||clean?0:
+    currentType==='cow'?
+      (w<=950?294:340):335;
+`,
+    'camera gutter'
+  );
+
+  html=change(
+    html,
+    /1\.18\s*\/\s*available\s*,\s*vertical\s*\?\s*1\.8\s*:\s*1/,
+    `
+    (currentType==='cow'?1.29:1.18)/available,
+    vertical?(currentType==='cow'?1.85:1.8):1
+`,
+    'camera field of view'
+  );
+
+  html=change(
+    html,
+    /h\s*\*\s*\.43\s*:\s*0\s*;/,
+    "h*(currentType==='cow'?.44:.43):0;",
+    'mobile camera offset'
+  );
+
+  html=change(
+    html,
+    /\$\('quality'\)\.value\s*===\s*'High'\s*\?\s*1\.6\s*:\s*1/,
+    "$('quality').value==='High'?(currentType==='cow'?1.7:1.6):1",
+    'camera rendering resolution'
+  );
+
+  log('✓ Original cow camera and framing restored.');
+
+  // Give the hemisphere light a variable so that
+  // the lighting can change independently per model.
+
+  html=change(
+    html,
+    /scene\.add\(\s*new T\.HemisphereLight\(\s*0xfffdfa\s*,\s*0xb5b499\s*,\s*1\.7\s*\)\s*\)\s*;/,
+    `
+const hemisphere=new T.HemisphereLight(
+  0xfffdfa,0xb5b499,1.7
+);
+scene.add(hemisphere);
+`,
+    'hemisphere lighting'
+  );
+
+  const lighting=`
+
+function applyAnimalLighting(){
+
+  const isCow=currentType==='cow';
+
+  sun.color.set(
+    isCow?0xfff2d9:0xfff2db
+  );
+
+  sun.intensity=isCow?2.38:2.1;
+
+  sun.shadow.normalBias=isCow?.008:.006;
+  sun.shadow.bias=isCow?-.00025:-.0002;
+  sun.shadow.radius=isCow?4:1;
+
+  sun.shadow.camera.near=isCow?.5:.1;
+  sun.shadow.camera.far=isCow?26:24;
+  sun.shadow.camera.updateProjectionMatrix();
+
+  hemisphere.color.set(
+    isCow?0xfffbf5:0xfffdfa
+  );
+
+  hemisphere.groundColor.set(
+    isCow?0xb5b099:0xb5b499
+  );
+
+  hemisphere.intensity=isCow?1.68:1.7;
+
+  fill.intensity=isCow?0:.45;
+
+  fog.color.set(
+    isCow?0xd7e9ed:0xd9e9ec
+  );
+
+  fog.density=isCow?.026:.032;
+
+  camera.far=isCow?125:120;
+
+  orbit.maxDistance=isCow?24:22;
+
+  camera.updateProjectionMatrix();
+
+  water.material.color.set(
+    isCow?0x659da4:0x659eaa
+  );
+
+  water.material.metalness=isCow?.25:.15;
+}
+
+`;
+
+  html=change(
+    html,
+    /function\s+load\s*\(\s*\)\s*\{/,
+    lighting+'\nfunction load(){',
+    'library load function'
+  );
+
+  html=change(
+    html,
+    /currentType\s*=\s*\$\('model'\)\.value\s*;/,
+    `
+  currentType=$('model').value;
+
+  originalCowBehaviour=
+    currentType==='cow'?new Behaviour():null;
+
+  applyAnimalLighting();
+`,
+    'model loading'
+  );
+
+  log('✓ Cow-specific lighting restored.');
+  log('✓ Other animals retain their existing lighting.');
+
+  // Create the original soft contact shadows and
+  // four independently tracked hoof shadows.
+
+  const shadows=`
+
+const cowAOMap=makeCanvas(128,128,ctx=>{
+
+  const grad=ctx.createRadialGradient(
+    64,64,0,64,64,64
+  );
+
+  grad.addColorStop(0,'#171704a8');
+  grad.addColorStop(.52,'#17170461');
+  grad.addColorStop(1,'#17170400');
+
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,128,128);
+});
+
+const cowAOMaterial=new T.MeshBasicMaterial({
+  map:cowAOMap,
+  transparent:true,
+  depthWrite:false
+});
+
+const cowContact=new T.Group();
+
+scene.add(cowContact);
+
+function createCowShadow(w,h){
+
+  const plane=new T.Mesh(
+    new T.PlaneGeometry(w,h),
+    cowAOMaterial
+  );
+
+  plane.rotation.x=-PI/2;
+  plane.position.y=.009;
+
+  cowContact.add(plane);
+
+  return plane;
+}
+
+createCowShadow(3,1.34);
+
+const cowHoofShadows=Array.from(
+  {length:4},
+  ()=>createCowShadow(.43,.32)
+);
+
+function updateCowShadows(){
+
+  cowContact.visible=
+    currentType==='cow'&&
+    pasture.visible&&
+    $('shadows').checked;
+
+  if(!cowContact.visible)return;
+
+  cowContact.position.copy(animal.root.position);
+
+  cowContact.rotation.y=animal.root.rotation.y;
+
+  for(let i=0;i<4;i++){
+
+    const foot=animal.legs[i].foot.position;
+    const spot=cowHoofShadows[i];
+
+    spot.position.set(
+      foot.x,.012,foot.z
+    );
+
+    spot.visible=foot.y<.08;
+  }
+}
+
+`;
+
+  html=change(
+    html,
+    'scene.add(contact);',
+    'scene.add(contact);\n'+shadows,
+    'contact shadow initialization'
+  );
+
+  html=change(
+    html,
+    /contact\.visible\s*=\s*pasture\.visible\s*&&\s*\$\('shadows'\)\.checked\s*;/,
+    `
+  contact.visible=
+    currentType!=='cow'&&
+    pasture.visible&&
+    $('shadows').checked;
+`,
+    'contact shadow visibility'
+  );
+
+  html=change(
+    html,
+    /renderer\.render\(\s*scene\s*,\s*camera\s*\)\s*;/,
+    `
+  updateCowShadows();
+
+  renderer.render(scene,camera);
+`,
+    'render loop'
+  );
+
+  log('✓ Original body contact shadow restored.');
+  log('✓ Four moving hoof shadows restored.');
+
+  // Original cow has a different drinking location.
+
+  html=change(
+    html,
+    /small\s*\?\s*1\.01\s*:\s*1\.19\s*,\s*\.036\s*,\s*0/,
+    `
+    currentType==='cow'?.84:(small?1.01:1.19),
+    currentType==='cow'?.052:.036,
+    0
+`,
+    'drinking water position'
+  );
+
+  log('✓ Original cow drinking position restored.');
+
+  // Use the original autonomous behaviour only for cows.
+
+  html=change(
+    html,
+    /function\s+behaviour\s*\(\s*dt\s*\)\s*\{/,
+    `
+function behaviour(dt){
+
+  if(currentType==='cow'&&originalCowBehaviour){
+
+    originalCowBehaviour.update(
+      animal,
+      dt,
+      $('auto').checked
+    );
+
+    return;
+  }
+`,
+    'automatic behaviour controller'
+  );
+
+  html=change(
+    html,
+    /\$\('auto'\)\.onchange\s*=\s*\(\s*\)\s*=>\s*\{/,
+    `
+$('auto').onchange=()=>{
+
+  if(originalCowBehaviour){
+    originalCowBehaviour.left=0;
+  }
+`,
+    'automatic behaviour switch'
+  );
+
+  log('✓ Original autonomous walking and grazing restored.');
+  log('✓ Existing animation speed control preserved.');
+
+  // Verify that all animal implementations survive.
+
+  for(const item of [
+    'const CowKit=',
+    'function createCow(options)',
+    'createOriginalCowForLibrary',
+    'animal_cow_01',
+    'animal_rooster_01',
+    'animal_cat_01',
+    'animal_cat_02',
+    'const cowHoofShadows',
+    'function updateCowShadows',
+    'function applyAnimalLighting',
+    'class Behaviour',
+    'function feather',
+    'function fur',
+    'function painted',
+    'function drawSkeleton',
+    'function frame',
+    'requestAnimationFrame(frame)'
+  ]){
+    requireText(
+      html,item,
+      'Final verification failed: '+item
+    );
+  }
+
+  // Check that the original CowKit was inserted verbatim.
+
+  if(!html.includes(cowCode)){
+    throw new Error(
+      'Original CowKit did not survive integration intact.'
+    );
+  }
+
+  const cowCount=(
+    html.match(/const CowKit=/g)||[]
+  ).length;
+
+  if(cowCount!==1){
+    throw new Error(
+      'Unexpected number of CowKit definitions.'
+    );
+  }
+
+  log('✓ Original CowKit source preserved intact.');
+  log('✓ Deshi Rooster source retained.');
+  log('✓ Persian Cat source retained.');
+  log('✓ Deshi Cat source retained.');
+  log('✓ Four-model dropdown retained.');
+
+  // Static JavaScript syntax check.
+  // The master uses two standard ES module imports.
+  // Remove those only from the temporary syntax-check copy.
+
+  const parsed=new DOMParser().parseFromString(
+    html,'text/html'
+  );
+
+  const module=parsed.querySelector(
+    'script[type="module"]:not([src])'
+  );
+
+  if(!module){
+    throw new Error(
+      'Main Three.js module could not be found.'
+    );
+  }
+
+  const checkSource=module.textContent
+    .replace(
+      /import\s+\*\s+as\s+T\s+from\s+['"]three['"]\s*;/,
+      ''
+    )
+    .replace(
+      /import\s*\{\s*OrbitControls\s*\}\s*from\s*['"]three\/addons\/controls\/OrbitControls\.js['"]\s*;/,
+      ''
+    );
+
+  try{
+    new Function(
+      'T','OrbitControls',
+      '"use strict";\n'+checkSource
+    );
+  }catch(error){
+    throw new Error(
+      'JavaScript syntax check failed: '+error.message
+    );
+  }
+
+  log('✓ JavaScript syntax check passed.');
+
+  return html;
+}
+
+$('build').onclick=async()=>{
+
+  $('status').className='';
+  $('status').textContent='';
+
+  $('save').disabled=true;
+  $('build').disabled=true;
+
+  $('previewBox').style.display='none';
+
+  result='';
+
+  try{
+
+    const masterFile=$('master').files[0];
+    const originalFile=$('original').files[0];
+
+    if(!masterFile||!originalFile){
+      throw new Error(
+        'Please select both HTML files first.'
+      );
+    }
+
+    log('Reading your original files…');
+
+    const [master,original]=await Promise.all([
+      masterFile.text(),
+      originalFile.text()
+    ]);
+
+    result=integrate(
+      normalize(master),
+      normalize(original)
+    );
+
+    $('status').className='success';
+
+    log('');
+    log('Integration completed.');
+    log('Opening the preview below…');
+    log('Please check all four models before replacing your master.');
+
+    $('save').disabled=false;
+
+    if(previewURL){
+      URL.revokeObjectURL(previewURL);
+    }
+
+    previewURL=URL.createObjectURL(
+      new Blob(
+        [result],
+        {type:'text/html;charset=utf-8'}
+      )
+    );
+
+    $('previewBox').style.display='block';
+
+    $('preview').src=previewURL;
+
+    $('previewBox').scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+
+  }catch(error){
+
+    $('status').className='error';
+
+    log('');
+    log('ERROR: '+error.message);
+    log('Your original files have not been changed.');
+
+    console.error(error);
+
+  }finally{
+
+    $('build').disabled=false;
+  }
+};
+
+$('save').onclick=()=>{
+
+  if(!result)return;
+
+  const blob=new Blob(
+    [result],
+    {type:'text/html;charset=utf-8'}
+  );
+
+  const url=URL.createObjectURL(blob);
+
+  const link=document.createElement('a');
+
+  link.href=url;
+  link.download='Sungsang-Para.html';
+
+  document.body.appendChild(link);
+
+  link.click();
+  link.remove();
+
+  setTimeout(
+    ()=>URL.revokeObjectURL(url),
+    5000
+  );
+
+  log('');
+  log('Download requested: Sungsang-Para.html');
+};
+
+for(const id of ['master','original']){
+  $(id).onchange=()=>{
+    result='';
+    $('save').disabled=true;
+    $('previewBox').style.display='none';
+    $('status').className='';
+    $('status').textContent=
+      'Files selected. Click Restore Original Cow & Preview.';
+  };
+}
+</script>
+</body>
+</html>

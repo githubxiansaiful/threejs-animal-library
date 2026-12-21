@@ -1,0 +1,3368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1">
+
+<title>Sungsang Para — 3D Asset Library</title>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --green:#247251;
+ --line:#dfe6df;
+}
+body{
+ margin:0;
+ overflow:hidden;
+ background:#baddef;
+ font:14px Arial,Helvetica,sans-serif;
+ color:#23362b;
+}
+canvas{
+ display:block;
+ touch-action:none;
+}
+button,select,input{
+ font:inherit;
+ color:inherit;
+ cursor:pointer;
+}
+button,select{
+ border:1px solid #dde5dd;
+ border-radius:10px;
+ background:white;
+}
+button{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ padding:10px;
+}
+button:hover,select:hover{
+ background:#edf5ef;
+}
+.glass{
+ background:rgba(255,255,252,.97);
+ border:1px solid #ffffffbb;
+ border-radius:17px;
+ box-shadow:0 5px 22px #1932251c;
+}
+header,aside,footer,.metrics,#clean,#menu{
+ position:fixed;
+ z-index:5;
+}
+header{
+ top:20px;
+ left:22px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:15px 19px;
+ font-size:19px;
+ font-weight:bold;
+ letter-spacing:-.6px;
+}
+.logo{
+ color:var(--green);
+ font-size:25px;
+}
+header small{
+ border-left:1px solid #d0dbd2;
+ padding-left:14px;
+ font-size:14px;
+ font-weight:normal;
+ color:#64756b;
+ letter-spacing:0;
+}
+.metrics{
+ top:20px;
+ right:22px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:17px;
+ color:#68776c;
+ font-size:12px;
+}
+.metrics b{
+ font-size:14px;
+ color:#247251;
+}
+.metrics i{
+ width:1px;
+ height:17px;
+ background:#dce5dc;
+}
+aside{
+ top:94px;
+ right:22px;
+ width:316px;
+ max-height:calc(100dvh - 112px);
+ overflow:auto;
+ scrollbar-width:thin;
+ border-radius:20px!important;
+}
+section{padding:18px}
+section+section{
+ border-top:1px solid var(--line);
+}
+h1,h2{margin:0}
+h1{
+ font-size:22px;
+ letter-spacing:-.7px;
+}
+h2{
+ font-size:16px;
+ letter-spacing:-.3px;
+}
+.selector-label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ color:#65766b;
+ margin-bottom:8px;
+}
+#model{
+ width:100%;
+ height:43px;
+ padding:0 11px;
+ background:#f0f6ef;
+ border-color:#d6e4d8;
+ font-weight:bold;
+ color:#235e40;
+ outline:none;
+}
+.title{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin:17px 0;
+}
+.badge{
+ width:51px;
+ height:51px;
+ flex:none;
+ display:grid;
+ place-items:center;
+ border-radius:14px;
+ font-size:30px;
+ background:#e6f1e6;
+}
+.id{
+ font:12px monospace;
+ color:#718076;
+ margin-top:5px;
+}
+#download{
+ border:0;
+ background:none;
+ font-size:24px;
+ margin-left:auto;
+ padding:6px;
+ color:#28714c;
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+}
+.meta{
+ font-size:13px;
+ margin-top:10px;
+ color:#6b786f;
+}
+.meta b{
+ color:#2b3c31;
+ font-weight:500;
+}
+.switch{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ font-size:13px;
+ gap:7px;
+ cursor:pointer;
+}
+input[type=checkbox]{
+ appearance:none;
+ width:33px;
+ height:19px;
+ padding:3px;
+ background:#cbd5ce;
+ margin:0;
+ border-radius:20px;
+ flex:none;
+ transition:.2s;
+}
+input[type=checkbox]:before{
+ content:'';
+ display:block;
+ width:13px;
+ height:13px;
+ border-radius:50%;
+ background:white;
+ box-shadow:0 1px 3px #0002;
+ transition:.2s;
+}
+input[type=checkbox]:checked{
+ background:var(--green);
+}
+input[type=checkbox]:checked:before{
+ transform:translateX(14px);
+}
+.auto{margin:16px 0}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:7px;
+}
+.grid button{
+ height:55px;
+ flex-direction:column;
+ gap:4px;
+ padding:3px;
+ font-size:12px;
+}
+.grid button span{
+ font-size:19px;
+ line-height:21px;
+}
+.active{
+ color:white!important;
+ background:var(--green)!important;
+ border-color:var(--green)!important;
+}
+.speed{
+ margin-top:15px;
+ font-size:13px;
+}
+output{
+ color:var(--green);
+ background:#e5f1e8;
+ font-weight:bold;
+ border-radius:6px;
+ padding:4px 7px;
+ font-size:12px;
+}
+#speed{
+ width:100%;
+ margin:13px 0 16px;
+ accent-color:var(--green);
+}
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.actions button{
+ font-size:13px;
+}
+#quality{
+ background:#eef3ee;
+ padding:5px;
+ font-size:12px;
+}
+.options{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px 18px;
+ margin-top:17px;
+}
+.options label{font-size:12px}
+footer{
+ left:calc((100% - 330px)/2);
+ bottom:22px;
+ transform:translateX(-50%);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:12px;
+ white-space:nowrap;
+}
+nav{
+ display:flex;
+ padding:6px;
+ gap:3px;
+}
+nav button{
+ border:none;
+ background:transparent;
+ padding:12px 15px;
+ font-size:13px;
+}
+footer small{
+ color:white;
+ font-size:12px;
+ text-shadow:0 1px 5px #182d16;
+}
+#clean{
+ bottom:22px;
+ left:22px;
+ font-size:22px;
+ padding:10px 13px;
+}
+#menu{
+ display:none;
+ top:12px;
+ right:12px;
+ font-size:19px;
+}
+#loading{
+ position:fixed;
+ inset:0;
+ display:grid;
+ place-items:center;
+ background:#ecf4ed;
+ z-index:50;
+ text-align:center;
+ padding:25px;
+ color:#286c48;
+}
+#loading h2{font-size:25px}
+#loading p{
+ line-height:1.6;
+ color:#64766a;
+}
+body.clean header,
+body.clean .metrics,
+body.clean aside,
+body.clean footer,
+body.clean #menu{display:none}
+@media(max-height:850px){
+ aside{
+  top:82px;
+  max-height:calc(100dvh - 96px);
+ }
+ section{padding:14px}
+ header,.metrics{top:14px}
+ .title{margin:12px 0}
+ .grid button{height:48px}
+ .auto{margin:12px 0}
+ .options{row-gap:11px}
+}
+@media(max-width:800px){
+ header{
+  top:12px;
+  left:12px;
+  font-size:16px;
+  padding:12px;
+  gap:8px;
+ }
+ header small{
+  font-size:11px;
+  padding-left:8px;
+ }
+ .logo{font-size:20px}
+ .metrics{
+  top:71px;
+  left:12px;
+  right:auto;
+  gap:5px;
+  padding:9px 12px;
+  font-size:10px;
+ }
+ .metrics b{font-size:11px}
+ aside{
+  display:none;
+  top:auto;
+  bottom:12px;
+  right:12px;
+  width:calc(100% - 24px);
+  max-height:54dvh;
+ }
+ #menu{display:flex}
+ body.open aside{display:block}
+ body.open footer{display:none}
+ body.open #clean{display:none}
+ footer{
+  left:50%;
+  bottom:14px;
+ }
+ nav button{padding:11px 10px}
+ footer small{display:none}
+ #clean{bottom:83px;left:12px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+ <div>
+  <h2>◆ Sungsang Para</h2>
+  <p id="loadText">Loading your 3D animal library…</p>
+ </div>
+</div>
+
+<header class="glass">
+ <span class="logo">◆</span>
+ Sungsang Para
+ <small>3D Asset Library</small>
+</header>
+
+<div class="metrics glass">
+ <b id="fps">—</b> FPS
+ <i></i>
+ <b id="tris">—</b> Triangles
+ <i></i>
+ <b id="calls">—</b> Draw calls
+</div>
+
+<aside class="glass">
+
+ <section>
+
+  <label class="selector-label" for="model">
+   Select Model
+  </label>
+
+  <select id="model">
+
+   <optgroup label="Farm Animals">
+    <option value="cow">🐄 Dairy Cow</option>
+    <option value="rooster">🐓 Deshi Rooster</option>
+   </optgroup>
+
+   <optgroup label="Domestic Animals">
+    <option value="persian">🐱 Persian Cat</option>
+    <option value="deshi" selected>🐈 Deshi Cat</option>
+   </optgroup>
+
+  </select>
+
+  <div class="title">
+
+   <div id="badge" class="badge">🐈</div>
+
+   <div>
+    <h1 id="name">Deshi Cat</h1>
+    <div class="id" id="assetId">animal_cat_02</div>
+   </div>
+
+   <button id="download"
+    title="Download complete HTML">⇩</button>
+
+  </div>
+
+  <div class="row meta">
+   Category <b id="category">Domestic Animals</b>
+  </div>
+
+  <div class="row meta">
+   Model type <b>Procedural 3D</b>
+  </div>
+
+ </section>
+
+ <section>
+
+  <h2>Animation</h2>
+
+  <label class="switch auto">
+   ✧ Auto Behaviour
+   <input type="checkbox" id="auto">
+  </label>
+
+  <div id="animations" class="grid"></div>
+
+  <div class="row speed">
+   Animation speed
+   <output id="speedValue">1.0×</output>
+  </div>
+
+  <input id="speed" type="range"
+   min=".25" max="2" step=".05" value="1">
+
+  <div class="actions">
+   <button id="pause">Ⅱ Pause</button>
+   <button id="reset">↻ Reset</button>
+  </div>
+
+ </section>
+
+ <section>
+
+  <div class="row">
+
+   <h2>Display</h2>
+
+   <select id="quality">
+    <option>High</option>
+    <option>Medium</option>
+    <option>Low</option>
+   </select>
+
+  </div>
+
+  <div class="options">
+
+   <label class="switch">
+    Shadows
+    <input id="shadows" type="checkbox" checked>
+   </label>
+
+   <label class="switch">
+    Wireframe
+    <input id="wire" type="checkbox">
+   </label>
+
+   <label class="switch">
+    Skeleton
+    <input id="bones" type="checkbox">
+   </label>
+
+   <label class="switch">
+    Environment
+    <input id="env" type="checkbox" checked>
+   </label>
+
+  </div>
+
+ </section>
+
+</aside>
+
+<footer>
+
+ <nav class="glass" id="views"></nav>
+
+ <small>
+  Drag to orbit　 ·　 Scroll to zoom　 ·　 Right-drag to pan
+ </small>
+
+</footer>
+
+<button id="clean" class="glass">⛶</button>
+<button id="menu" class="glass">☰</button>
+
+<script>
+window.addEventListener('error',function(e){
+ const text=document.getElementById('loadText');
+ if(text){
+  text.textContent=
+   'Unable to load the 3D preview. '+(e.message||'Check your internet connection.');
+ }
+});
+setTimeout(function(){
+ const text=document.getElementById('loadText');
+ if(text&&text.textContent.startsWith('Loading')){
+  text.textContent=
+   'Still loading. Please check your internet connection and ensure WebGL is enabled in Chrome.';
+ }
+},12000);
+</script>
+
+<script type="module">
+
+import * as T from 'three';
+
+import {OrbitControls}
+ from 'three/addons/controls/OrbitControls.js';
+
+const source='<!DOCTYPE html>\n'+
+ document.documentElement.outerHTML;
+
+const $=id=>document.getElementById(id);
+
+const V=T.Vector3;
+
+const {
+ sin,cos,PI,abs,max,min,sqrt
+}=Math;
+
+const TAU=PI*2;
+
+const clamp=(x,a=0,b=1)=>max(a,min(b,x));
+
+const mix=(a,b,t)=>a+(b-a)*t;
+
+// ============================================
+// SCENE
+// ============================================
+
+const scene=new T.Scene();
+
+scene.background=new T.Color(0xc2dfef);
+
+const fog=new T.FogExp2(0xd9e9ec,.032);
+
+scene.fog=fog;
+
+const camera=new T.PerspectiveCamera(
+ 34,1,.025,120
+);
+
+const renderer=new T.WebGLRenderer({
+ antialias:true
+});
+
+document.body.prepend(renderer.domElement);
+
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+
+const orbit=new OrbitControls(
+ camera,renderer.domElement
+);
+
+orbit.enableDamping=true;
+orbit.dampingFactor=.08;
+orbit.minDistance=.65;
+orbit.maxDistance=22;
+orbit.maxPolarAngle=PI*.495;
+
+const sun=new T.DirectionalLight(
+ 0xfff2db,2.1
+);
+
+sun.castShadow=true;
+
+sun.shadow.mapSize.set(2048,2048);
+
+Object.assign(sun.shadow.camera,{
+ left:-4,right:4,
+ bottom:-4,top:4,
+ near:.1,far:24
+});
+
+sun.shadow.normalBias=.006;
+sun.shadow.bias=-.0002;
+
+scene.add(sun,sun.target);
+
+scene.add(
+ new T.HemisphereLight(
+  0xfffdfa,0xb5b499,1.7
+ )
+);
+
+const fill=new T.DirectionalLight(
+ 0xdceeff,.45
+);
+
+fill.position.set(-4,4,5);
+
+scene.add(fill);
+
+// ============================================
+// PASTURE ENVIRONMENT
+// ============================================
+
+const pasture=new T.Group();
+
+scene.add(pasture);
+
+let randomState=713;
+
+function random(){
+ randomState=(
+  Math.imul(randomState,1664525)+1013904223
+ )>>>0;
+ return randomState/4294967296;
+}
+
+function makeCanvas(w,h,paint){
+
+ const c=document.createElement('canvas');
+
+ c.width=w;
+ c.height=h;
+
+ paint(c.getContext('2d'),w,h);
+
+ const t=new T.CanvasTexture(c);
+
+ t.colorSpace=T.SRGBColorSpace;
+
+ return t;
+}
+
+const grassMap=makeCanvas(
+ 1024,1024,(ctx,w,h)=>{
+
+  ctx.fillStyle='#83a74e';
+  ctx.fillRect(0,0,w,h);
+
+  for(let i=0;i<30000;i++){
+
+   ctx.fillStyle=random()<.5
+    ?'#48682a25':'#cbd87528';
+
+   ctx.beginPath();
+
+   ctx.arc(
+    random()*w,random()*h,
+    random()*(i<400?65:4),
+    0,TAU
+   );
+
+   ctx.fill();
+  }
+
+  for(let i=0;i<170000;i++){
+
+   ctx.fillStyle=random()<.5
+    ?'#354d2445':'#e1e89250';
+
+   ctx.fillRect(
+    random()*w,random()*h,
+    1+random(),1+random()*4
+   );
+  }
+ }
+);
+
+grassMap.wrapS=grassMap.wrapT=T.RepeatWrapping;
+grassMap.repeat.set(12,12);
+grassMap.anisotropy=8;
+
+const ground=new T.Mesh(
+ new T.PlaneGeometry(80,80),
+ new T.MeshStandardMaterial({
+  map:grassMap,
+  roughness:1
+ })
+);
+
+ground.rotation.x=-PI/2;
+ground.receiveShadow=true;
+
+pasture.add(ground);
+
+const sky=new T.Mesh(
+ new T.SphereGeometry(85,36,20),
+ new T.ShaderMaterial({
+
+  side:T.BackSide,
+  depthWrite:false,
+
+  vertexShader:`
+   varying vec3 direction;
+   void main(){
+    direction=position;
+    gl_Position=projectionMatrix*
+     modelViewMatrix*vec4(position,1.);
+   }
+  `,
+
+  fragmentShader:`
+   varying vec3 direction;
+   void main(){
+    float h=normalize(direction).y;
+    vec3 c=mix(
+     vec3(.86,.94,.99),
+     vec3(.14,.51,.93),
+     smoothstep(-.04,.35,h)
+    );
+    gl_FragColor=vec4(c,1.);
+    #include <colorspace_fragment>
+   }
+  `
+ })
+);
+
+pasture.add(sky);
+
+const tmpObject=new T.Object3D();
+const tmpColor=new T.Color();
+
+function batch(geometry,items){
+
+ const m=new T.InstancedMesh(
+  geometry,
+  new T.MeshStandardMaterial({
+   roughness:1
+  }),
+  items.length
+ );
+
+ items.forEach((item,i)=>{
+
+  const [x,y,z,a,b,c,color,angle=0]=item;
+
+  tmpObject.position.set(x,y,z);
+  tmpObject.scale.set(a,b,c);
+  tmpObject.rotation.set(0,angle,0);
+
+  tmpObject.updateMatrix();
+
+  m.setMatrixAt(i,tmpObject.matrix);
+
+  m.setColorAt(i,tmpColor.set(color));
+ });
+
+ pasture.add(m);
+
+ return m;
+}
+
+const wood=[];
+const trees=[];
+const hills=[];
+
+for(const side of [-1,1]){
+
+ for(let i=-15;i<=15;i+=2.5){
+
+  wood.push(
+   [i,.6,side*15,.14,1.2,.14,0x835934],
+   [side*15,.6,i,.14,1.2,.14,0x835934]
+  );
+
+  if(i<15){
+
+   for(const y of [.43,.91]){
+
+    wood.push(
+     [i+1.25,y,side*15,2.5,.12,.07,0xa67a4c],
+     [side*15,y,i+1.25,.07,.12,2.5,0xa67a4c]
+    );
+   }
+  }
+ }
+}
+
+for(let i=0;i<100;i++){
+
+ const a=random()*TAU;
+ const d=20+random()*16;
+
+ const x=cos(a)*d;
+ const z=sin(a)*d;
+ const h=2+random()*4;
+
+ if(i<34){
+
+  hills.push([
+   cos(a)*43,-3,sin(a)*43,
+   14,6+random()*4,12,
+   0x7ba061
+  ]);
+ }
+
+ wood.push([
+  x,h*.3,z,
+  .26,h*.6,.26,0x765333
+ ]);
+
+ for(let j=0;j<10;j++){
+
+  const u=random()*TAU;
+  const r=h*(.15+random()*.14);
+
+  trees.push([
+   x+cos(u)*random()*h*.3,
+   h*(.61+random()*.3),
+   z+sin(u)*random()*h*.3,
+   r,r*1.1,r,
+   [0x4c7637,0x72933e,0x5b853c][j%3],
+   u
+  ]);
+ }
+}
+
+batch(new T.BoxGeometry(),wood);
+
+batch(
+ new T.IcosahedronGeometry(1,1),
+ trees
+);
+
+batch(
+ new T.SphereGeometry(1,20,12),
+ hills
+);
+
+const grassPositions=[];
+const grassColors=[];
+const flowers=[];
+
+for(let i=0;i<55000;i++){
+
+ let x=(random()-.5)*32;
+ let z=(random()-.5)*32;
+
+ if(i<19000){
+  x*=.29;
+  z*=.29;
+ }
+
+ const h=(.022+random()**3*.085)*
+  min(1,.3+.3*(x*x+z*z));
+
+ const a=random()*TAU;
+
+ const dx=.008*cos(a);
+ const dz=.008*sin(a);
+
+ const c=new T.Color(
+  [0x638d32,0x89aa3e,0xa5c34c,0x739632][i%4]
+ );
+
+ grassPositions.push(
+  x-dx,0,z-dz,
+  x+dx,0,z+dz,
+  x+dz*4,h,z-dx*4
+ );
+
+ for(const s of [.6,.7,1.2]){
+  grassColors.push(c.r*s,c.g*s,c.b*s);
+ }
+
+ if(i%100===0&&x*x+z*z>2){
+
+  flowers.push([
+   x,h,z,.017,.009,.017,
+   i%3?0xfff6d0:0xf8be2a
+  ]);
+ }
+}
+
+const grassGeo=new T.BufferGeometry();
+
+grassGeo.setAttribute(
+ 'position',
+ new T.Float32BufferAttribute(grassPositions,3)
+);
+
+grassGeo.setAttribute(
+ 'color',
+ new T.Float32BufferAttribute(grassColors,3)
+);
+
+grassGeo.computeVertexNormals();
+
+const grass=new T.Mesh(
+ grassGeo,
+ new T.MeshLambertMaterial({
+  side:T.DoubleSide,
+  vertexColors:true
+ })
+);
+
+grass.receiveShadow=true;
+pasture.add(grass);
+
+batch(
+ new T.IcosahedronGeometry(1,0),
+ flowers
+);
+
+// ============================================
+// SHARED ANIMAL BUILDING TOOLS
+// ============================================
+
+function createAnimal(type,quality='High'){
+
+ const root=new T.Group();
+
+ const q={
+  Low:0,Medium:1,High:2
+ }[quality]??2;
+
+ const parts=[];
+ const bones=[];
+ const materials=new Set();
+ const geometries=new Set();
+
+ const cow=type==='cow';
+ const rooster=type==='rooster';
+ const persian=type==='persian';
+ const deshi=type==='deshi';
+ const cat=persian||deshi;
+
+ let seed=1234;
+
+ function rand(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+ }
+
+ function geo(g){
+  geometries.add(g);
+  return g;
+ }
+
+ function mat(color,roughness=.8,extra={}){
+
+  const m=new T.MeshStandardMaterial({
+   color,roughness,...extra
+  });
+
+  materials.add(m);
+
+  return m;
+ }
+
+ function group(parent,x=0,y=0,z=0){
+
+  const g=new T.Group();
+
+  g.position.set(x,y,z);
+
+  parent.add(g);
+
+  return g;
+ }
+
+ function mesh(parent,g,m){
+
+  const o=new T.Mesh(g,m);
+
+  parent.add(o);
+
+  o.castShadow=true;
+  o.receiveShadow=true;
+
+  parts.push(o);
+
+  return o;
+ }
+
+ const sphere=geo(
+  new T.SphereGeometry(
+   1,[12,20,30][q],[8,14,20][q]
+  )
+ );
+
+ const cylinder=geo(
+  new T.CylinderGeometry(
+   1,1,1,[7,12,16][q]
+  )
+ );
+
+ function ball(parent,m,x,y,z,a,b,c){
+
+  const o=mesh(parent,sphere,m);
+
+  o.position.set(x,y,z);
+  o.scale.set(a,b,c);
+
+  return o;
+ }
+
+ const unitY=new V(0,1,0);
+ const direction=new V();
+
+ function place(o,a,b,r){
+
+  direction.subVectors(b,a);
+
+  o.position.copy(a).lerp(b,.5);
+
+  o.scale.set(
+   r,max(.001,direction.length()),r
+  );
+
+  o.quaternion.setFromUnitVectors(
+   unitY,direction.normalize()
+  );
+ }
+
+ function rod(parent,m,a,b,r1,r2=r1){
+
+  const g=geo(
+   new T.CylinderGeometry(
+    r2,r1,1,[7,10,14][q]
+   )
+  );
+
+  const o=mesh(parent,g,m);
+
+  const p=new V(...a);
+  const end=new V(...b);
+
+  direction.subVectors(end,p);
+
+  o.position.copy(p).lerp(end,.5);
+  o.scale.y=direction.length();
+
+  o.quaternion.setFromUnitVectors(
+   unitY,direction.normalize()
+  );
+
+  return o;
+ }
+
+ function curve(parent,m,points,r){
+
+  const path=new T.CatmullRomCurve3(
+   points.map(p=>new V(...p))
+  );
+
+  return mesh(
+   parent,
+   geo(new T.TubeGeometry(
+    path,[7,12,18][q],r,6,false
+   )),
+   m
+  );
+ }
+
+ const white=mat(0xf8f5eb,.94);
+ const cream=mat(0xece6d9,.96);
+ const dark=mat(0x191b1e,.81);
+ const black=mat(0x090b0d,.26);
+ const pink=mat(0xe4a69c,.59);
+ const nose=mat(0xd99189,.43);
+ const horn=mat(0xd7c39d,.59);
+ const hoof=mat(0x413831,.72);
+ const ginger=mat(0xdda665,.86);
+ const red=mat(0xe32028,.55);
+ const copper=mat(0xb34715,.71);
+ const brown=mat(0x682416,.78);
+ const green=mat(0x173b31,.4,{metalness:.18});
+ const legColor=mat(0xb6a17b,.72);
+ const yellow=mat(0xd6a85c,.5);
+ const eyeColor=mat(
+  cow?0x452719:
+  rooster?0xe5a233:
+  persian?0x5faaca:0x949a79,.2
+ );
+
+ const shine=mat(0xffffff,.12,{
+  emissive:0xeeeeee
+ });
+
+ // Painted ellipsoids for natural colour patches.
+
+ function painted(parent,x,y,z,a,b,c,kind){
+
+  const g=geo(
+   new T.SphereGeometry(
+    1,[30,54,84][q],[20,36,56][q]
+   )
+  );
+
+  const positions=g.attributes.position;
+
+  const colors=[];
+
+  for(let i=0;i<positions.count;i++){
+
+   const X=positions.getX(i);
+   const Y=positions.getY(i);
+   const Z=positions.getZ(i);
+
+   const noise=
+    .095*sin(X*13+Z*7+Y*5)+
+    .045*cos(Y*21-Z*12)+
+    .026*sin(X*37+Y*31);
+
+   const patch=(px,py,rx,ry)=>
+    1-((X-px)/rx)**2-((Y-py)/ry)**2;
+
+   let value=-1;
+
+   if(kind==='cow'){
+
+    value=max(
+     patch(-.7,.26,.43,.9),
+     patch(.54,.47,.39,.79),
+     patch(.78,-.1,.36,.72),
+     patch(-.05,-.29,.23,.48),
+     patch(-.22,.91,.29,.3)
+    )+noise*2.4;
+
+   }else if(kind==='cowFace'){
+
+    value=abs(Z)-.23+.12*noise;
+
+    if(Y<-.37)value=.7;
+
+   }else if(kind==='catHead'){
+
+    value=min(
+     Y-.2+.15*abs(Z),
+     abs(Z)-.15
+    )+noise*.42;
+
+   }else if(kind==='catBody'){
+
+    value=max(
+     patch(-.57,.07,.28,.42),
+     patch(.46,.87,.23,.36),
+     patch(-.18,.95,.14,.15)
+    )+noise*.72;
+   }
+
+   const blend=clamp(.5+value*12);
+
+   const color=new T.Color(0xf7f4e9);
+
+   color.lerp(
+    new T.Color(
+     kind.startsWith('cow')
+      ?0x17191c:0xe0aa69
+    ),
+    blend
+   );
+
+   color.multiplyScalar(.98+rand()*.04);
+
+   colors.push(color.r,color.g,color.b);
+  }
+
+  g.setAttribute(
+   'color',
+   new T.Float32BufferAttribute(colors,3)
+  );
+
+  const o=mesh(
+   parent,g,mat(0xffffff,.91,{vertexColors:true})
+  );
+
+  o.position.set(x,y,z);
+  o.scale.set(a,b,c);
+
+  return o;
+ }
+
+ // Fluffy Persian coat.
+
+ function fur(parent,x,y,z,a,b,c,count,length){
+
+  const pos=[],normals=[],colors=[];
+
+  count=Math.round(count*[.2,.5,1][q]);
+
+  for(let i=0;i<count;i++){
+
+   const u=rand()*TAU;
+   const h=rand()*2-1;
+   const r=sqrt(max(0,1-h*h));
+
+   const nx=r*cos(u);
+   const nz=r*sin(u);
+
+   const p=new V(
+    x+a*nx,y+b*h,z+c*nz
+   );
+
+   const n=new V(nx/a,h/b,nz/c).normalize();
+
+   const across=new V(-sin(u),0,cos(u));
+
+   const width=length*(.1+rand()*.25);
+   const len=length*(.6+rand()*.75);
+
+   const tip=p.clone().addScaledVector(n,len);
+
+   tip.y-=len*.23;
+
+   const v1=p.clone().addScaledVector(across,width);
+   const v2=p.clone().addScaledVector(across,-width);
+
+   const brightness=.79+rand()*.19;
+
+   for(const point of [v1,v2,tip]){
+
+    pos.push(point.x,point.y,point.z);
+    normals.push(n.x,n.y,n.z);
+
+    colors.push(
+     brightness,
+     brightness*.98,
+     brightness*.92
+    );
+   }
+  }
+
+  const g=geo(new T.BufferGeometry());
+
+  g.setAttribute(
+   'position',new T.Float32BufferAttribute(pos,3)
+  );
+
+  g.setAttribute(
+   'normal',new T.Float32BufferAttribute(normals,3)
+  );
+
+  g.setAttribute(
+   'color',new T.Float32BufferAttribute(colors,3)
+  );
+
+  mesh(parent,g,mat(0xffffff,.96,{
+   vertexColors:true,
+   side:T.DoubleSide
+  }));
+ }
+
+ const baseY=cow?1.13:rooster?.94:.77;
+
+ const body=group(root,0,baseY,0);
+
+ let neck,head,jaw,torso,tail;
+
+ const eyes=[];
+ const ears=[];
+ const wings=[];
+ const legs=[];
+ const tailParts=[];
+
+ // ============================================
+ // ASSET 001 — DAIRY COW
+ // ============================================
+
+ if(cow){
+
+  root.name='animal_cow_01';
+
+  torso=painted(
+   body,0,0,0,
+   1.02,.49,.445,'cow'
+  );
+
+  neck=group(body,.67,.12,0);
+
+  const neckCore=ball(
+   neck,dark,.24,.04,0,
+   .46,.3,.25
+  );
+
+  neckCore.rotation.z=.23;
+
+  head=group(neck,.64,.12,0);
+
+  painted(
+   head,.08,-.05,0,
+   .31,.25,.21,'cowFace'
+  );
+
+  ball(
+   head,dark,
+   .22,-.12,0,
+   .23,.17,.14
+  );
+
+  ball(
+   head,pink,
+   .39,-.19,0,
+   .135,.11,.158
+  );
+
+  jaw=group(head,.21,-.23,0);
+
+  ball(
+   jaw,dark,
+   .09,-.025,0,
+   .18,.06,.12
+  );
+
+  ball(
+   jaw,pink,
+   .165,-.035,0,
+   .103,.042,.12
+  );
+
+  for(const side of [-1,1]){
+
+   ball(
+    head,black,
+    .49,-.163,side*.077,
+    .017,.034,.026
+   );
+
+   const ear=group(
+    head,-.07,.055,side*.17
+   );
+
+   ears.push({ear,side});
+
+   ball(
+    ear,dark,
+    -.035,.013,side*.13,
+    .077,.071,.159
+   );
+
+   ball(
+    ear,pink,
+    .019,.013,side*.128,
+    .018,.047,.103
+   );
+
+   curve(head,horn,[
+    [-.045,.13,side*.117],
+    [-.073,.2,side*.186],
+    [-.108,.282,side*.212]
+   ],.027);
+
+   rod(
+    head,horn,
+    [-.108,.282,side*.212],
+    [-.11,.34,side*.21],
+    .027,.001
+   );
+  }
+
+  ball(
+   body,pink,
+   -.67,-.49,0,
+   .28,.201,.211
+  );
+
+  for(const side of [-1,1]){
+   for(const end of [-1,1]){
+
+    rod(
+     body,nose,
+     [-.67+end*.105,-.62,side*.09],
+     [-.67+end*.11,-.77,side*.105],
+     .033,.018
+    );
+   }
+  }
+
+  tail=group(body,-.91,.23,0);
+
+  for(let i=0;i<12;i++){
+
+   const g=group(tail);
+
+   ball(
+    g,i<9?white:dark,
+    0,0,0,
+    i<9?.026:.047,
+    .072,
+    i<9?.026:.046
+   );
+
+   tailParts.push(g);
+  }
+ }
+
+ // ============================================
+ // ASSET 002 — DESHI ROOSTER
+ // ============================================
+
+ if(rooster){
+
+  root.name='animal_rooster_01';
+
+  torso=ball(
+   body,dark,
+   -.04,.01,0,
+   .57,.4,.316
+  );
+
+  torso.rotation.z=.23;
+
+  ball(
+   body,green,
+   .23,.11,0,
+   .34,.36,.29
+  );
+
+  ball(
+   body,copper,
+   -.23,.19,0,
+   .37,.207,.26
+  );
+
+  neck=group(body,.3,.23,0);
+
+  const neckCore=ball(
+   neck,copper,
+   .17,.28,0,
+   .208,.41,.194
+  );
+
+  neckCore.rotation.z=-.46;
+
+  head=group(neck,.363,.588,0);
+
+  ball(
+   head,red,
+   0,0,0,
+   .164,.154,.135
+  );
+
+  ball(
+   head,brown,
+   -.075,.013,0,
+   .122,.145,.134
+  );
+
+  ball(
+   head,red,
+   -.02,.145,0,
+   .218,.08,.042
+  );
+
+  for(let i=0;i<6;i++){
+
+   const x=-.19+i*.065;
+
+   const h=.095+.117*sin(PI*i/5);
+
+   rod(
+    head,red,
+    [x,.145,0],
+    [x-.025,.145+h,0],
+    .053,.004
+   );
+  }
+
+  for(const side of [-1,1]){
+
+   ball(
+    head,red,
+    .09,-.154,side*.039,
+    .064,.117,.032
+   );
+  }
+
+  rod(
+   head,yellow,
+   [.112,-.004,0],
+   [.289,-.031,0],
+   .064,.004
+  );
+
+  jaw=group(head,.11,-.043,0);
+
+  rod(
+   jaw,yellow,
+   [0,0,0],[.155,-.004,0],
+   .042,.004
+  );
+
+  // Curved layered feather geometry.
+
+  function feather(parent,a,b,c,d,width,m,axis='xy'){
+
+   const path=new T.CubicBezierCurve3(
+    new V(...a),new V(...b),
+    new V(...c),new V(...d)
+   );
+
+   const positions=[];
+   const indices=[];
+
+   const n=[7,12,18][q];
+
+   for(let i=0;i<=n;i++){
+
+    const t=i/n;
+
+    const p=path.getPoint(t);
+    const dir=path.getTangent(t);
+
+    const side=axis==='xy'?
+     new V(-dir.y,dir.x,0).normalize():
+     new V(0,0,1);
+
+    const w=width*Math.pow(
+     max(0,sin(PI*t)),.61
+    );
+
+    for(let j=-1;j<=1;j++){
+
+     const point=p.clone().addScaledVector(
+      side,w*j
+     );
+
+     if(j===0)point.z+=.006;
+
+     positions.push(
+      point.x,point.y,point.z
+     );
+    }
+
+    if(i<n){
+
+     const k=i*3;
+
+     indices.push(
+      k,k+3,k+1,
+      k+1,k+3,k+4,
+      k+1,k+4,k+2,
+      k+2,k+4,k+5
+     );
+    }
+   }
+
+   const g=geo(new T.BufferGeometry());
+
+   g.setAttribute(
+    'position',
+    new T.Float32BufferAttribute(positions,3)
+   );
+
+   g.setIndex(indices);
+   g.computeVertexNormals();
+
+   m.side=T.DoubleSide;
+
+   return mesh(parent,g,m);
+  }
+
+  const gold=mat(0xe87c1e,.62);
+  const goldDark=mat(0x94340f,.63);
+
+  const featherGreen=mat(
+   0x244b3e,.35,{metalness:.22}
+  );
+
+  const featherBlack=mat(
+   0x132322,.41,{metalness:.16}
+  );
+
+  const count=[18,32,52][q];
+
+  for(let i=0;i<count;i++){
+
+   const a=TAU*i/count;
+
+   const x=.25+cos(a)*.123;
+   const z=sin(a)*.15;
+   const y=.47+rand()*.11;
+   const length=.32+rand()*.25;
+
+   feather(
+    neck,
+    [x,y,z],
+    [x-.05,y-.13,z*1.1],
+    [x-.15,y-length*.7,z*1.33],
+    [x-.22,y-length,z*1.51],
+    .041,
+    i%3?gold:goldDark,
+    abs(sin(a))>.5?'xy':'z'
+   );
+  }
+
+  for(const side of [-1,1]){
+
+   const wing=group(
+    body,.15,.24,side*.211
+   );
+
+   wings.push({wing,side});
+
+   ball(
+    wing,brown,
+    -.18,-.08,side*.053,
+    .35,.22,.125
+   ).rotation.z=.19;
+
+   for(let i=0;i<[6,10,15][q];i++){
+
+    const f=i/[6,10,15][q];
+
+    feather(
+     wing,
+     [-.02-f*.17,-.03,side*.13],
+     [-.16-f*.19,-.08,side*.19],
+     [-.34-f*.22,-.21,side*.17],
+     [-.435-f*.28,-.34-f*.096,side*.09],
+     .068,
+     i%3?featherGreen:featherBlack
+    );
+
+    feather(
+     wing,
+     [-.04-f*.19,-.19,side*.14],
+     [-.18-f*.19,-.23,side*.17],
+     [-.34-f*.2,-.31,side*.15],
+     [-.45-f*.2,-.405,side*.08],
+     .05,
+     i%2?copper:goldDark
+    );
+
+    feather(
+     body,
+     [-.11-f*.33,.34,side*.14],
+     [-.22-f*.32,.32,side*.22],
+     [-.36-f*.3,.12,side*.27],
+     [-.42-f*.28,-.12,side*.23],
+     .041,
+     i%3?gold:copper
+    );
+   }
+  }
+
+  tail=group(body,-.425,.26,0);
+
+  ball(
+   tail,dark,
+   -.09,.09,0,
+   .232,.19,.204
+  );
+
+  for(const side of [-1,1]){
+
+   const n=[7,12,17][q];
+
+   for(let i=0;i<n;i++){
+
+    const f=i/(n-1);
+    const length=.67+.4*(1-f);
+    const rise=.44+.55*(1-f);
+    const z=side*(.03+.14*f);
+
+    feather(
+     tail,
+     [0,.02,z],
+     [-.24,rise*.66,z+side*.085],
+     [-length*.73,rise,z+side*.16],
+     [-length,.48-.66*f,z+side*.057],
+     .065+rand()*.047,
+     i%3?featherGreen:featherBlack
+    );
+   }
+  }
+ }
+
+ // ============================================
+ // ASSETS 003 AND 004 — CATS
+ // ============================================
+
+ if(cat){
+
+  root.name=persian?
+   'animal_cat_01':'animal_cat_02';
+
+  if(persian){
+
+   torso=ball(
+    body,white,
+    -.04,0,0,
+    .75,.421,.372
+   );
+
+   fur(
+    body,-.04,0,0,
+    .744,.417,.369,
+    16000,.065
+   );
+
+   ball(
+    body,cream,
+    -.46,.01,0,
+    .373,.428,.374
+   );
+
+   fur(
+    body,-.46,.01,0,
+    .37,.425,.37,
+    5500,.062
+   );
+
+  }else{
+
+   torso=painted(
+    body,-.04,0,0,
+    .724,.357,.297,'catBody'
+   );
+
+   ball(
+    body,white,
+    -.02,-.1,0,
+    .546,.221,.259
+   );
+  }
+
+  ball(
+   body,white,
+   .435,.062,0,
+   persian?.355:.291,
+   persian?.423:.353,
+   persian?.354:.279
+  );
+
+  neck=group(body,.55,.194,0);
+
+  ball(
+   neck,white,
+   .055,.01,0,
+   persian?.33:.25,
+   persian?.38:.318,
+   persian?.34:.246
+  );
+
+  if(persian){
+
+   fur(
+    neck,.055,.01,0,
+    .328,.377,.338,
+    6500,.078
+   );
+  }
+
+  head=group(neck,.185,.237,0);
+
+  if(persian){
+
+   ball(
+    head,white,
+    0,0,0,
+    .324,.307,.347
+   );
+
+   fur(
+    head,0,0,0,
+    .322,.305,.345,
+    7600,.04
+   );
+
+  }else{
+
+   painted(
+    head,0,0,0,
+    .289,.278,.302,'catHead'
+   );
+
+   ball(
+    head,white,
+    .09,-.082,0,
+    .223,.184,.239
+   );
+  }
+
+  for(const side of [-1,1]){
+
+   const ear=group(
+    head,-.049,
+    persian?.192:.174,
+    side*(persian?.218:.19)
+   );
+
+   ears.push({ear,side});
+
+   const h=persian?.24:.34;
+   const r=persian?.123:.135;
+
+   const earOuter=mesh(
+    ear,
+    geo(new T.ConeGeometry(r,h,20)),
+    white
+   );
+
+   earOuter.position.y=h*.37;
+   earOuter.scale.x=.54;
+
+   const earInner=mesh(
+    ear,
+    geo(new T.ConeGeometry(
+     r*.72,h*.76,18
+    )),
+    pink
+   );
+
+   earInner.position.set(
+    .042,h*.36,0
+   );
+
+   earInner.scale.x=.24;
+
+   if(persian){
+
+    ball(
+     head,white,
+     .095,-.065,side*.21,
+     .192,.193,.172
+    );
+
+    fur(
+     head,.095,-.065,side*.21,
+     .19,.19,.17,
+     2300,.043
+    );
+   }
+
+   // Muzzle pads.
+
+   ball(
+    head,white,
+    persian?.286:.273,
+    -.089,side*.062,
+    .09,.069,.086
+   );
+
+   // Whiskers.
+
+   for(let i=0;i<6;i++){
+
+    const y=-.068-i*.014;
+    const lift=(i-2.5)*.031;
+
+    curve(
+     head,white,[
+      [.343,y,side*.087],
+      [.385,y+.009,side*.173],
+      [.408,y+lift*.42,side*.31],
+      [.391,y+lift,side*(.438+rand()*.06)]
+     ],.0017
+    );
+   }
+
+   curve(
+    head,hoof,[
+     [.345,-.084,0],
+     [.354,-.12,side*.033],
+     [.335,-.119,side*.068]
+    ],.0025);
+  }
+
+  ball(
+   head,nose,
+   persian?.365:.351,
+   -.053,0,
+   .031,.025,.043
+  );
+
+  jaw=group(head,.266,-.122,0);
+
+  ball(
+   jaw,white,
+   .027,-.033,0,
+   .087,.047,.091
+  );
+
+  ball(
+   jaw,pink,
+   .07,.002,0,
+   .041,.012,.032
+  );
+
+  tail=group(body,-.66,.092,0);
+
+  for(let i=0;i<20;i++){
+
+   const f=i/19;
+
+   const g=group(tail);
+
+   const r=persian?
+    .099+.043*sin(PI*f):
+    .068-.025*f;
+
+   ball(
+    g,persian?white:ginger,
+    0,0,0,r,r,r
+   );
+
+   if(persian){
+
+    fur(
+     g,0,0,0,
+     r*.97,r*.97,r*.97,
+     490,.034
+    );
+   }
+
+   tailParts.push(g);
+  }
+ }
+
+ // ============================================
+ // SHARED EYES AND BLINKING
+ // ============================================
+
+ for(const side of [-1,1]){
+
+  const x=cow?.186:
+   rooster?.054:
+   persian?.267:.232;
+
+  const y=cow?.057:
+   rooster?.04:.027;
+
+  const z=side*(
+   cow?.182:
+   rooster?.125:
+   persian?.138:.125
+  );
+
+  const eye=group(head,x,y,z);
+
+  eyes.push(eye);
+
+  if(cat){
+
+   eye.rotation.y=-side*.33;
+
+   const r=persian?.081:.069;
+
+   ball(
+    eye,dark,
+    0,0,0,.041,r,r
+   );
+
+   ball(
+    eye,eyeColor,
+    .012,0,0,.043,r*.92,r*.92
+   );
+
+   ball(
+    eye,black,
+    .041,.002,0,
+    .023,r*.74,r*.49
+   );
+
+   ball(
+    eye,shine,
+    .063,.027,side*.019,
+    .011,.014,.014
+   );
+
+  }else{
+
+   const r=cow?.036:.031;
+
+   ball(
+    eye,dark,
+    0,0,0,r*1.24,r,r*.57
+   );
+
+   ball(
+    eye,eyeColor,
+    0,0,side*.009,
+    r,r*.9,r*.6
+   );
+
+   ball(
+    eye,black,
+    .002,0,side*.021,
+    r*.66,r*.55,r*.4
+   );
+
+   ball(
+    eye,shine,
+    .009,.01,side*.032,
+    .005,.005,.004
+   );
+  }
+ }
+
+ // ============================================
+ // LEGS AND FEET
+ // ============================================
+
+ for(const front of (rooster?[true]:[true,false])){
+
+  for(const side of [-1,1]){
+
+   const x=rooster?0:
+    cow?(front?.57:-.69):
+    (front?.46:-.48);
+
+   const z=side*(
+    rooster?.14:
+    cow?.232:
+    persian?.215:.192
+   );
+
+   const hip=group(root);
+   const knee=group(root);
+   const foot=group(root);
+
+   const upper=mesh(
+    root,cylinder,
+    rooster?dark:cow?dark:white
+   );
+
+   const lower=mesh(
+    root,cylinder,
+    rooster?legColor:white
+   );
+
+   const r=rooster?.044:
+    cow?.085:
+    persian?.117:.084;
+
+   ball(
+    knee,rooster?legColor:white,
+    0,0,0,r,r*1.08,r
+   );
+
+   if(cow){
+
+    for(const s of [-1,1]){
+
+     ball(
+      foot,hoof,
+      .026,0,s*.04,
+      .105,.063,.04
+     );
+    }
+
+   }else if(rooster){
+
+    for(const [tx,tz] of [
+     [.23,-.105],
+     [.29,0],
+     [.219,.105],
+     [-.15,.02]
+    ]){
+
+     rod(
+      foot,legColor,
+      [0,.008,0],
+      [tx,-.018,tz],
+      .021,.009
+     );
+
+     rod(
+      foot,horn,
+      [tx,-.018,tz],
+      [tx+Math.sign(tx)*.036,-.028,tz],
+      .01,.001
+     );
+    }
+
+    rod(
+     foot,horn,
+     [-.02,.12,0],
+     [-.124,.165,side*.026],
+     .019,.002
+    );
+
+   }else{
+
+    ball(
+     foot,white,
+     .033,0,0,
+     .143,.072,persian?.111:.09
+    );
+
+    for(let i=-1;i<=1;i++){
+
+     ball(
+      foot,white,
+      .111,-.002,i*.042,
+      .064,.06,.043
+     );
+    }
+   }
+
+   legs.push({
+    front,side,x,z,
+    hip,knee,foot,
+    upper,lower,
+    phase:rooster?
+     (side<0?0:.5):
+     (front?
+      (side<0?0:.5):
+      (side<0?.5:0))
+   });
+
+   bones.push(
+    [body,hip],
+    [hip,knee],
+    [knee,foot]
+   );
+  }
+ }
+
+ bones.push(
+  [body,neck],
+  [neck,head],
+  [head,jaw],
+  [body,tail]
+ );
+
+ if(tailParts.length){
+
+  for(let i=1;i<tailParts.length;i++){
+   bones.push([
+    tailParts[i-1],
+    tailParts[i]
+   ]);
+  }
+ }
+
+ for(const {wing} of wings){
+  bones.push([body,wing]);
+ }
+
+ // ============================================
+ // ANIMATION CONTROLLER
+ // ============================================
+
+ let mode='idle';
+ let time=0;
+ let elapsed=0;
+ let phase=0;
+ let velocity=0;
+
+ let rest=0;
+ let sit=0;
+ let feed=0;
+ let run=0;
+ let speak=0;
+ let flap=0;
+ let look=0;
+ let groom=0;
+ let stretch=0;
+
+ let blinkTime=1;
+ let nextBlink=2;
+
+ function setAnimation(name){
+  mode=name;
+  elapsed=0;
+ }
+
+ function update(dt){
+
+  time+=dt;
+  elapsed+=dt;
+
+  const t=time;
+
+  const ease=(v,target,k)=>
+   mix(v,target,1-Math.exp(-dt*k));
+
+  run=ease(run,mode==='run'?1:0,4);
+
+  rest=ease(
+   rest,
+   mode==='rest'||mode==='sleep'?1:0,
+   3
+  );
+
+  sit=ease(
+   sit,
+   mode==='sit'||mode==='groom'?1:0,
+   3.5
+  );
+
+  feed=ease(
+   feed,
+   ['graze','drink','peck'].includes(mode)?1:0,
+   4
+  );
+
+  speak=ease(
+   speak,
+   ['moo','crow','meow'].includes(mode)?1:0,
+   5
+  );
+
+  flap=ease(flap,mode==='flap'?1:0,6);
+
+  look=ease(look,mode==='look'?1:0,4);
+
+  groom=ease(groom,mode==='groom'?1:0,4);
+
+  stretch=ease(
+   stretch,mode==='stretch'?1:0,3
+  );
+
+  let target=mode==='walk'?1.01:
+   mode==='run'?2.73:0;
+
+  velocity=ease(velocity,target,5);
+
+  const distance=velocity*dt;
+
+  root.translateX(distance);
+
+  const activity=clamp(velocity/.65);
+
+  const stride=rooster?.76:
+   cow?1.27:1.04;
+
+  phase=(phase+distance/stride)%1;
+
+  const gait=phase*TAU;
+
+  const bob=activity*
+   (.023+.026*run)*abs(sin(gait));
+
+  // Blinking.
+
+  if(t>nextBlink){
+   blinkTime=0;
+   nextBlink=t+2+rand()*5;
+  }
+
+  blinkTime+=dt;
+
+  const blink=max(
+   0,1-abs(blinkTime-.085)/.085
+  );
+
+  for(const eye of eyes){
+
+   eye.scale.y=max(
+    .055,
+    (1-.96*blink)*
+    (1-(cat?.97:.35)*rest)
+   );
+  }
+
+  let dip=feed;
+
+  if(rooster){
+
+   dip=feed*(
+    .32+.68*Math.pow(
+     .5+.5*sin(
+      t*(mode==='drink'?3.5:7)
+     ),1.7
+    )
+   );
+  }
+
+  // Body pose.
+
+  const down=cow?.56:
+   rooster?.37:.332;
+
+  body.position.y=
+   baseY+bob+
+   .006*sin(t*2.6)-
+   down*rest-
+   .167*sit-
+   .127*stretch-
+   (rooster?.222:0)*dip;
+
+  body.rotation.z=
+   .34*sit-
+   .29*stretch-
+   (rooster?.45:0)*dip-
+   .058*run;
+
+  body.rotation.x=
+   .024*activity*sin(gait);
+
+  // Neck and head.
+
+  neck.rotation.order='YXZ';
+
+  neck.rotation.y=
+   .055*sin(t*.84)+
+   look*.64*sin(elapsed*1.45);
+
+  if(cow){
+
+   neck.rotation.z=
+    .04+.021*sin(t*1.6)-
+    1.17*dip+
+    .18*speak;
+
+   neck.position.y=.12-.17*dip;
+
+   head.rotation.z=
+    -.17+.035*sin(t*1.2)+
+    .26*dip+.16*speak;
+
+  }else if(rooster){
+
+   neck.rotation.z=
+    -.07+.034*sin(t*2.9)-
+    1.31*dip+
+    .31*speak-
+    .17*run;
+
+   neck.position.x=
+    .3+.042*activity*sin(gait);
+
+   head.rotation.z=
+    .035*sin(t*3.6)+
+    1.03*dip+.17*speak;
+
+  }else{
+
+   neck.rotation.z=
+    -.045+.021*sin(t*1.4)-
+    .35*sit-.31*rest-
+    .39*groom-.19*stretch+
+    .11*speak;
+
+   neck.rotation.y+=rest*.6;
+
+   head.position.y=
+    .237-.194*rest-.055*groom;
+
+   head.rotation.z=
+    .03*sin(t*1.9)-
+    .12*rest-
+    .14*groom+
+    groom*.11*sin(t*7);
+
+   head.rotation.x=
+    .035*sin(t*1.22)+
+    look*.105*sin(t*1.9);
+  }
+
+  head.rotation.y=
+   .07*sin(t*.89)+
+   look*.37*sin(elapsed*1.43);
+
+  jaw.rotation.z=
+   -speak*(.22+.14*sin(t*7))-
+   feed*.064*(1+sin(t*7))-
+   groom*.16*abs(sin(t*7));
+
+  for(const {ear,side} of ears){
+
+   ear.rotation.x=
+    side*(cat?.29:.12)+
+    .055*sin(t*2+side);
+
+   ear.rotation.z=
+    (cat?-.15:0)+
+    .06*sin(t*1.4+side)-
+    .2*rest;
+  }
+
+  for(const {wing,side} of wings){
+
+   wing.rotation.x=-side*(
+    .035*sin(t*2.8)+
+    flap*(1.03+.82*sin(t*22))
+   );
+
+   wing.rotation.y=
+    side*flap*(.62+.29*cos(t*22));
+
+   wing.rotation.z=
+    -.04+flap*.31*sin(t*22+.7);
+  }
+
+  // Tail animation.
+
+  if(cow){
+
+   tailParts.forEach((part,i)=>{
+
+    const f=i/(tailParts.length-1);
+
+    part.position.set(
+     -.1-.1*f,
+     -f*(1.08-.42*rest),
+     f*f*(.19*sin(t*2-f)+
+      .25*max(0,sin(t*.84))*sin(t*5))
+    );
+   });
+
+  }else if(rooster){
+
+   tail.rotation.z=
+    .035*sin(t*2.4)+
+    .1*run-.13*dip-.17*rest;
+
+   tail.rotation.y=
+    .075*sin(t*1.9)+
+    .075*activity*sin(gait);
+
+  }else{
+
+   const relaxed=max(rest,sit);
+
+   tailParts.forEach((part,i)=>{
+
+    const f=i/(tailParts.length-1);
+
+    const x=-.8*sin(f*1.58);
+    const y=-.15*sin(f*PI)+.76*f*f;
+    const z=.32*f*sin(t*1.3-f);
+
+    part.position.set(
+     mix(x,-.85*f,relaxed),
+     mix(y,-.08-.12*f,relaxed),
+     mix(
+      z,
+      .36*sin(f*PI)+.14*f*sin(t),
+      relaxed
+     )
+    );
+   });
+  }
+
+  // Leg articulation.
+
+  for(const L of legs){
+
+   const {front,side,x,z}=L;
+
+   const a=(phase+L.phase)%1;
+
+   const duty=.63-.2*run;
+
+   const swing=clamp(
+    (a-duty)/(1-duty)
+   );
+
+   const lift=sin(PI*swing)*activity;
+
+   const reach=(
+    a<duty?
+     .5-a/duty:
+     -.5+swing*swing*(3-2*swing)
+   )*stride*duty*activity;
+
+   const grooming=
+    cat&&front&&side<0?groom:0;
+
+   let px=x+reach;
+
+   let py=(
+    rooster?.034:
+    cow?.063:.072
+   )+lift*(.15+.11*run);
+
+   let pz=z;
+
+   if(cat){
+
+    px+=(front?.31:-.05)*stretch;
+    px+=(front?.082:.268)*sit;
+
+    px=mix(
+     px,front?.73:-.23,rest
+    );
+
+    px=mix(px,.735,grooming);
+    py=mix(py,.79,grooming);
+    pz=mix(pz,-.065,grooming);
+   }
+
+   if(cow){
+
+    px=mix(
+     px,x+(front?-.22:.48),rest
+    );
+
+    pz+=side*.13*rest;
+   }
+
+   if(rooster){
+    pz+=side*.062*rest;
+   }
+
+   L.foot.position.set(px,py,pz);
+   L.foot.rotation.z=.24*lift+.68*grooming;
+
+   const hipY=
+    body.position.y+
+    x*sin(body.rotation.z)+
+    (cow?.06:rooster?-.1:.04);
+
+   L.hip.position.set(
+    x*cos(body.rotation.z),
+    hipY,z
+   );
+
+   let kx=mix(x,px,.46);
+   let ky=mix(hipY,py,.53);
+
+   kx+=rooster?-.133:
+    cow?(front?.054:-.1):
+    (front?-.036:-.105);
+
+   kx+=lift*(front?.1:-.12);
+
+   ky+=lift*.083;
+
+   if(cow){
+
+    kx+=rest*(front?.35:-.18);
+
+    ky=mix(ky,.157,rest);
+   }
+
+   if(cat){
+
+    kx-=sit*(front?.035:.156);
+   }
+
+   L.knee.position.set(
+    kx,max(.081,ky),mix(z,pz,.5)
+   );
+
+   const upperRadius=
+    rooster?.099:
+    cow?(front?.13:.167):
+    persian?.134:.096;
+
+   const lowerRadius=
+    rooster?.035:
+    cow?.064:
+    persian?.092:.066;
+
+   place(
+    L.upper,L.hip.position,
+    L.knee.position,upperRadius
+   );
+
+   place(
+    L.lower,L.knee.position,
+    L.foot.position,lowerRadius
+   );
+  }
+
+  if(
+   (['moo','crow','meow'].includes(mode)&&elapsed>2.7)||
+   (mode==='flap'&&elapsed>2.2)||
+   (mode==='stretch'&&elapsed>3.8)||
+   (mode==='stand'&&elapsed>2)
+  ){
+   setAnimation('idle');
+  }
+ }
+
+ function dispose(){
+
+  root.removeFromParent();
+
+  geometries.forEach(g=>g.dispose());
+  materials.forEach(m=>m.dispose());
+
+  geometries.clear();
+  materials.clear();
+ }
+
+ function getBounds(){
+
+  return new T.Box3().setFromObject(root);
+ }
+
+ update(0);
+
+ return{
+  root,parts,bones,legs,
+  setAnimation,update,
+  getBounds,dispose,
+  get animation(){return mode},
+  get velocity(){return velocity}
+ };
+}
+
+// ============================================
+// ASSET LIBRARY REGISTRY
+// ============================================
+
+const library={
+
+ cow:{
+  name:'Dairy Cow',
+  id:'animal_cow_01',
+  icon:'🐄',
+  category:'Farm Animals',
+  background:'#e2f0e6',
+  center:[.26,.92,0],
+  distance:5.1,
+  actions:[
+   'idle','walk','run',
+   'graze','drink','rest',
+   'stand','moo','look'
+  ],
+  auto:[
+   'idle','walk','graze',
+   'graze','look','rest','moo'
+  ]
+ },
+
+ rooster:{
+  name:'Deshi Rooster',
+  id:'animal_rooster_01',
+  icon:'🐓',
+  category:'Farm Animals',
+  background:'#fff0dc',
+  center:[-.2,1.02,0],
+  distance:4.65,
+  actions:[
+   'idle','walk','run',
+   'peck','drink','rest',
+   'crow','flap','look'
+  ],
+  auto:[
+   'walk','idle','peck','peck',
+   'look','crow','flap','rest'
+  ]
+ },
+
+ persian:{
+  name:'Persian Cat',
+  id:'animal_cat_01',
+  icon:'🐱',
+  category:'Domestic Animals',
+  background:'#e9eef5',
+  center:[-.13,.84,0],
+  distance:4.55,
+  actions:[
+   'idle','walk','run',
+   'sit','sleep','groom',
+   'meow','stretch','look'
+  ],
+  auto:[
+   'idle','walk','groom',
+   'sit','sleep','look','stretch'
+  ]
+ },
+
+ deshi:{
+  name:'Deshi Cat',
+  id:'animal_cat_02',
+  icon:'🐈',
+  category:'Domestic Animals',
+  background:'#fff0dc',
+  center:[-.13,.84,0],
+  distance:4.5,
+  actions:[
+   'idle','walk','run',
+   'sit','sleep','groom',
+   'meow','stretch','look'
+  ],
+  auto:[
+   'walk','idle','look','sit',
+   'groom','sleep','meow','stretch'
+  ]
+ }
+};
+
+const actionInfo={
+ idle:['◉','Idle'],
+ walk:['♧','Walk'],
+ run:['➜','Run'],
+ graze:['♧','Graze'],
+ drink:['♢','Drink'],
+ rest:['☾','Rest'],
+ stand:['↑','Stand Up'],
+ moo:['♫','Moo'],
+ look:['◎','Look'],
+ peck:['⌄','Peck'],
+ crow:['♫','Crow'],
+ flap:['⋈','Flap'],
+ sit:['♙','Sit'],
+ sleep:['☾','Sleep'],
+ groom:['♡','Groom'],
+ meow:['♫','Meow'],
+ stretch:['↔','Stretch']
+};
+
+let animal;
+let currentType='deshi';
+let paused=false;
+let lastMode='';
+let autoTimer=0;
+let heading=0;
+let currentView='Free';
+
+function config(){
+ return library[currentType];
+}
+
+// ============================================
+// CAMERA
+// ============================================
+
+function resize(){
+
+ const w=innerWidth;
+ const h=innerHeight;
+
+ const mobile=w<=800;
+
+ const clean=document.body.classList.contains('clean');
+
+ const gutter=mobile||clean?0:335;
+
+ const vertical=
+  mobile&&document.body.classList.contains('open')
+   ?h*.43:0;
+
+ camera.aspect=w/h;
+
+ camera.setViewOffset(
+  w,h,gutter/2,vertical/2,w,h
+ );
+
+ const available=(w-gutter)/h;
+
+ camera.fov=
+  2*Math.atan(
+   .302*Math.max(
+    1,1.18/available,
+    vertical?1.8:1
+   )
+  )*180/PI;
+
+ camera.updateProjectionMatrix();
+
+ renderer.setPixelRatio(
+  Math.min(
+   devicePixelRatio,
+   $('quality').value==='High'?1.6:1
+  )
+ );
+
+ renderer.setSize(w,h);
+}
+
+function view(name='Free'){
+
+ currentView=name;
+
+ const cfg=config();
+
+ const offset=new V(...({
+  Free:[.53,.14,-.89],
+  Front:[1,.105,0],
+  Side:[0,.105,-1],
+  Rear:[-1,.105,0]
+ })[name]);
+
+ offset.normalize().multiplyScalar(cfg.distance);
+
+ offset.applyQuaternion(animal.root.quaternion);
+
+ const focus=new V(...cfg.center)
+  .applyQuaternion(animal.root.quaternion)
+  .add(animal.root.position);
+
+ orbit.target.copy(focus);
+
+ camera.position.copy(focus).add(offset);
+
+ orbit.update();
+
+ for(const b of $('views').children){
+
+  b.classList.toggle(
+   'active',
+   b.dataset.view===name
+  );
+ }
+}
+
+for(const name of [
+ 'Free','Front','Side','Rear'
+]){
+
+ const button=document.createElement('button');
+
+ button.textContent=name;
+ button.dataset.view=name;
+
+ button.onclick=()=>view(name);
+
+ $('views').append(button);
+}
+
+const home=document.createElement('button');
+
+home.textContent='↻';
+home.onclick=()=>view();
+
+$('views').append(home);
+
+orbit.addEventListener('start',()=>{
+
+ currentView='Free';
+
+ for(const b of $('views').children){
+
+  b.classList.toggle(
+   'active',b.dataset.view==='Free'
+  );
+ }
+});
+
+// ============================================
+// SKELETON DISPLAY
+// ============================================
+
+const skeletonBuffer=new Float32Array(600);
+
+const skeletonGeo=new T.BufferGeometry();
+
+skeletonGeo.setAttribute(
+ 'position',
+ new T.BufferAttribute(skeletonBuffer,3)
+);
+
+const skeleton=new T.LineSegments(
+ skeletonGeo,
+ new T.LineBasicMaterial({
+  color:0xff9f12,
+  depthTest:false,
+  transparent:true
+ })
+);
+
+skeleton.frustumCulled=false;
+skeleton.renderOrder=100;
+
+scene.add(skeleton);
+
+const va=new V();
+const vb=new V();
+
+function drawSkeleton(){
+
+ skeleton.visible=$('bones').checked;
+
+ if(!skeleton.visible)return;
+
+ let index=0;
+
+ for(const [a,b] of animal.bones){
+
+  a.getWorldPosition(va);
+  b.getWorldPosition(vb);
+
+  va.toArray(skeletonBuffer,index);
+  vb.toArray(skeletonBuffer,index+3);
+
+  index+=6;
+ }
+
+ skeletonGeo.setDrawRange(0,index/3);
+
+ skeletonGeo.attributes.position.needsUpdate=true;
+}
+
+// ============================================
+// WATER AND CONTACT SHADOW
+// ============================================
+
+const water=new T.Mesh(
+ new T.CircleGeometry(.62,48),
+ new T.MeshStandardMaterial({
+  color:0x659eaa,
+  roughness:.16,
+  metalness:.15
+ })
+);
+
+water.rotation.x=-PI/2;
+water.visible=false;
+
+scene.add(water);
+
+const shadowMap=makeCanvas(
+ 128,128,(ctx)=>{
+
+  const grad=ctx.createRadialGradient(
+   64,64,0,64,64,64
+  );
+
+  grad.addColorStop(0,'#19261180');
+  grad.addColorStop(.6,'#1926113b');
+  grad.addColorStop(1,'#19261100');
+
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,128,128);
+ }
+);
+
+const contact=new T.Mesh(
+ new T.PlaneGeometry(2.6,1.25),
+ new T.MeshBasicMaterial({
+  map:shadowMap,
+  transparent:true,
+  depthWrite:false
+ })
+);
+
+contact.rotation.x=-PI/2;
+
+scene.add(contact);
+
+// ============================================
+// INTERFACE
+// ============================================
+
+function pause(value){
+
+ paused=value;
+
+ $('pause').textContent=
+  paused?'▶ Resume':'Ⅱ Pause';
+}
+
+function display(){
+
+ if(!animal)return;
+
+ for(const part of animal.parts){
+
+  part.material.wireframe=$('wire').checked;
+ }
+
+ pasture.visible=$('env').checked;
+
+ scene.fog=pasture.visible?fog:null;
+
+ scene.background.set(
+  pasture.visible?0xc2dfef:0xe7ece5
+ );
+
+ renderer.shadowMap.enabled=$('shadows').checked;
+
+ sun.castShadow=$('shadows').checked;
+
+ contact.visible=
+  pasture.visible&&$('shadows').checked;
+
+ grassGeo.setDrawRange(
+  0,
+  $('quality').value==='High'?
+   Infinity:
+   $('quality').value==='Medium'?
+    100000:48000
+ );
+}
+
+function load(){
+
+ animal?.dispose();
+
+ currentType=$('model').value;
+
+ const cfg=config();
+
+ animal=createAnimal(
+  currentType,$('quality').value
+ );
+
+ scene.add(animal.root);
+
+ $('name').textContent=cfg.name;
+ $('assetId').textContent=cfg.id;
+ $('category').textContent=cfg.category;
+ $('badge').textContent=cfg.icon;
+ $('badge').style.background=cfg.background;
+
+ $('animations').replaceChildren();
+
+ for(const key of cfg.actions){
+
+  const button=document.createElement('button');
+
+  button.dataset.mode=key;
+
+  const [symbol,label]=actionInfo[key];
+
+  button.innerHTML=
+   '<span>'+symbol+'</span>'+label;
+
+  button.onclick=()=>{
+
+   $('auto').checked=false;
+
+   animal.setAnimation(key);
+
+   pause(false);
+  };
+
+  $('animations').append(button);
+ }
+
+ lastMode='';
+ autoTimer=0;
+ heading=0;
+
+ $('auto').checked=false;
+
+ pause(false);
+
+ contact.scale.setScalar(
+  currentType==='cow'?1:.73
+ );
+
+ display();
+ resize();
+ view('Free');
+}
+
+$('model').onchange=()=>{
+
+ load();
+
+ if(innerWidth<=800){
+
+  document.body.classList.remove('open');
+
+  resize();
+ }
+};
+
+$('quality').onchange=load;
+
+$('pause').onclick=()=>pause(!paused);
+
+$('reset').onclick=()=>{
+
+ $('speed').value=1;
+ $('speedValue').textContent='1.0×';
+
+ load();
+};
+
+$('speed').oninput=()=>{
+
+ const n=Number($('speed').value);
+
+ $('speedValue').textContent=
+  n.toFixed(
+   Number.isInteger(n*10)?1:2
+  )+'×';
+};
+
+$('auto').onchange=()=>{
+
+ autoTimer=0;
+
+ if(!$('auto').checked){
+
+  animal.setAnimation('idle');
+ }
+
+ pause(false);
+};
+
+for(const id of ['wire','env','shadows']){
+ $(id).onchange=display;
+}
+
+$('menu').onclick=()=>{
+
+ document.body.classList.toggle('open');
+
+ resize();
+};
+
+$('clean').onclick=()=>{
+
+ document.body.classList.toggle('clean');
+
+ resize();
+};
+
+window.addEventListener('keydown',e=>{
+
+ if(e.key==='Escape'){
+
+  document.body.classList.remove('open','clean');
+
+  resize();
+ }
+});
+
+window.addEventListener('resize',resize);
+
+$('download').onclick=()=>{
+
+ const blob=new Blob(
+  [source],{type:'text/html;charset=utf-8'}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='Sungsang-Para.html';
+
+ document.body.appendChild(a);
+
+ a.click();
+
+ a.remove();
+
+ setTimeout(
+  ()=>URL.revokeObjectURL(url),
+  4000
+ );
+};
+
+// ============================================
+// AUTO BEHAVIOUR
+// ============================================
+
+function behaviour(dt){
+
+ const root=animal.root;
+ const p=root.position;
+
+ const automatic=$('auto').checked;
+
+ if(automatic){
+
+  autoTimer-=dt;
+
+  if(autoTimer<=0){
+
+   const choices=config().auto;
+
+   const selected=choices[
+    Math.floor(Math.random()*choices.length)
+   ];
+
+   animal.setAnimation(selected);
+
+   autoTimer=
+    ['sleep','rest'].includes(selected)?
+    7+Math.random()*6:
+    2.8+Math.random()*5;
+
+   heading=root.rotation.y+
+    (Math.random()-.5)*2.6;
+  }
+ }
+
+ const nearEdge=
+  max(abs(p.x),abs(p.z))>10.2;
+
+ if(nearEdge){
+
+  heading=Math.atan2(p.z,-p.x);
+ }
+
+ if(
+  nearEdge||
+  (automatic&&animal.velocity>.02)
+ ){
+
+  const d=heading-root.rotation.y;
+
+  const angle=Math.atan2(sin(d),cos(d));
+
+  root.rotation.y+=
+   Math.sign(angle)*
+   min(abs(angle),dt*(nearEdge?2.8:1.3));
+ }
+
+ p.x=clamp(p.x,-12.5,12.5);
+ p.z=clamp(p.z,-12.5,12.5);
+}
+
+// ============================================
+// START LIBRARY
+// ============================================
+
+load();
+
+$('loading').remove();
+
+let previous=performance.now();
+
+let sample=previous;
+let frames=0;
+
+const oldPosition=new V();
+const motion=new V();
+const lightOffset=new V(4,8,-4);
+
+function frame(now){
+
+ const dt=min(.06,(now-previous)/1000);
+
+ previous=now;
+
+ const position=animal.root.position;
+
+ oldPosition.copy(position);
+
+ if(!paused){
+
+  const scaledTime=
+   dt*Number($('speed').value);
+
+  behaviour(scaledTime);
+
+  animal.update(scaledTime);
+ }
+
+ motion.subVectors(position,oldPosition);
+
+ camera.position.add(motion);
+
+ orbit.target.add(motion);
+
+ orbit.update();
+
+ sky.position.copy(camera.position);
+
+ sun.position.copy(position).add(lightOffset);
+
+ sun.target.position.copy(position);
+
+ contact.position.copy(position);
+
+ contact.position.y=.008;
+
+ contact.rotation.order='YXZ';
+ contact.rotation.y=animal.root.rotation.y;
+
+ water.visible=
+  animal.animation==='drink'&&pasture.visible;
+
+ if(water.visible){
+
+  const small=currentType==='rooster';
+
+  water.position.set(
+   small?1.01:1.19,
+   .036,0
+  ).applyQuaternion(
+   animal.root.quaternion
+  ).add(position);
+
+  water.scale.setScalar(small?.62:1);
+ }
+
+ drawSkeleton();
+
+ if(lastMode!==animal.animation){
+
+  lastMode=animal.animation;
+
+  for(const button of $('animations').children){
+
+   button.classList.toggle(
+    'active',
+    button.dataset.mode===lastMode
+   );
+  }
+ }
+
+ renderer.render(scene,camera);
+
+ frames++;
+
+ if(now-sample>500){
+
+  $('fps').textContent=Math.round(
+   frames*1000/(now-sample)
+  );
+
+  $('tris').textContent=
+   renderer.info.render.triangles
+    .toLocaleString('en-US');
+
+  $('calls').textContent=
+   renderer.info.render.calls;
+
+  frames=0;
+  sample=now;
+ }
+
+ requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+
+</script>
+
+</body>
+</html>
