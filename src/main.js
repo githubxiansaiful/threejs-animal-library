@@ -8,9 +8,10 @@ import * as dog from './models/dog/index.js';
 import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
 import * as male from './models/male/index.js';
+import * as child from './models/child/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -513,7 +514,7 @@ function view(name='Free'){
 
  })[name]);
 
-}else if(currentType==='male'){
+}else if(cfg.category==='Human Characters'){
 
  offset.set(...({
 
@@ -525,7 +526,7 @@ function view(name='Free'){
 
   Rear:[-3.78,.09,0]
 
- })[name]);
+ })[name]).multiplyScalar(cfg.distance / male.metadata.distance);
 
 }else{
 
@@ -913,6 +914,7 @@ function display(){
 function applyAnimalLighting(){
 
   const isCow=currentType==='cow';
+  fill.position.set(-4,4,5);
 
   sun.color.set(
     isCow?0xfff2d9:0xfff2db
@@ -1040,7 +1042,7 @@ if(currentType==='dog'){
 // HUMAN CHARACTER LIGHTING
 // ============================================
 
-if(currentType==='male'){
+if(config().category==='Human Characters'){
 
  sun.color.set(0xfff3e4);
 
@@ -1066,6 +1068,14 @@ if(currentType==='male'){
 
  fill.intensity=.72;
 
+ if(currentType==='child'){
+  sun.intensity=1.35;
+  hemisphere.intensity=1.85;
+  fill.position.set(5,2,3);
+  fill.color.set(0xfff6ee);
+  fill.intensity=.95;
+ }
+
  fog.color.set(0xdde8ed);
 
  fog.density=.025;
@@ -1079,6 +1089,38 @@ if(currentType==='male'){
 }
 }
 
+
+let selectedOutfit=$('outfit').dataset.initial || 'classic';
+function showPlayerControls(model){
+ $('wardrobe').hidden=!model.outfits;
+ $('motionLibrary').hidden=!model.clips;
+ if(!model.outfits)return;
+ const outfit=$('outfit');
+ outfit.replaceChildren(...model.outfits.map(item=>new Option(item.name,item.id)));
+ outfit.value=selectedOutfit;
+ outfit.onchange=()=>{
+  selectedOutfit=outfit.value;
+  model.setOutfit(selectedOutfit);
+  $('outfitDetail').textContent=model.outfits.find(item=>item.id===model.outfit).detail;
+ };
+ outfit.onchange();
+ const clip=$('clip');
+ clip.disabled=true;
+ clip.replaceChildren(new Option('Loading animations…',''));
+ model.clips.then(names=>{
+  if(animal!==model)return;
+  const placeholder=new Option(names.length ? 'Choose from '+names.length+' clips' : 'Could not load animations','');
+  placeholder.disabled=true;
+  clip.replaceChildren(placeholder,...names.map(name=>new Option(name.replaceAll('_',' '),name)));
+  clip.value='';
+  clip.disabled=!names.length;
+ });
+ clip.onchange=()=>{
+  $('auto').checked=false;
+  model.setAnimation(clip.value);
+  pause(false);
+ };
+}
 
 function load(){
 
@@ -1096,6 +1138,7 @@ function load(){
  const cfg=config();
 
  animal=models[currentType].create($('quality').value);
+ showPlayerControls(animal);
 
  scene.add(animal.root);
 
@@ -1323,9 +1366,11 @@ function behaviour(dt){
 // START LIBRARY
 // ============================================
 
+const initialModel=location.hash.slice(1) || $('model').dataset.initial;
+if(Object.hasOwn(models,initialModel)) $('model').value=initialModel;
 load();
 
-$('loading').remove();
+$('loading')?.remove();
 
 let previous=performance.now();
 
@@ -1418,6 +1463,7 @@ if(water.visible){
  if(lastMode!==animal.animation){
 
   lastMode=animal.animation;
+  if(animal.clips && $('clip').value!==lastMode) $('clip').value='';
 
   for(const button of $('animations').children){
 

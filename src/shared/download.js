@@ -36,6 +36,30 @@ export async function downloadStandalone() {
   const page = document.documentElement.cloneNode(true);
   const script = page.querySelector('script[type="module"][src]');
   if (script) {
+   const css = page.querySelector('link[rel="stylesheet"]');
+   const style = document.createElement('style');
+   const sheet = await fetch(css.href);
+   if (!sheet.ok) throw new Error('Could not load viewer styles');
+   style.textContent = await sheet.text();
+   css.replaceWith(style);
+   const glb = await fetch(new URL('./assets/animations/quaternius/UAL1_Standard.glb',document.baseURI));
+   if (!glb.ok) throw new Error('Could not load the animation library');
+   const data = document.createElement('script');
+   data.type = 'application/octet-stream';
+   data.id = 'childMotionData';
+   data.textContent = await new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(reader.result);
+    reader.onerror = ()=>reject(reader.error);
+    glb.blob().then(blob=>reader.readAsDataURL(blob),reject);
+   });
+   script.before(data);
+   page.querySelector('body > canvas')?.remove();
+   const selector = page.querySelector('#model');
+   selector.dataset.initial = document.getElementById('model').value;
+   selector.replaceChildren();
+   page.querySelector('#outfit').dataset.initial = document.getElementById('outfit').value;
+   page.querySelector('#views').replaceChildren();
    const entry = await inlineModule(entryUrl);
    script.removeAttribute('src');
    script.textContent = `import '${entry}';`;

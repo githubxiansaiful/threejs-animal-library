@@ -6,6 +6,12 @@ A browser-based collection of procedural, animated Three.js animals and characte
 
 Serve this directory over HTTP and open `index.html`. For example, use VS Code Live Server (configured for port 5501) or run `python -m http.server 5501`. The app loads Three.js 0.170.0 from jsDelivr, so the preview needs an internet connection.
 
+## Child character preview
+
+Open `index.html#child` on the local server. The Wardrobe selector uses the game's four player outfit IDs. Call `setOutfit(id)` on the character to change clothes during an animation. The selected outfit stays on when switching quality.
+
+The child loads [Quaternius Universal Animation Library Standard](assets/animations/quaternius/License.txt) from the local GLB. Idle, Walk and Run use the retargeted clips when loaded. The library selector previews all 43 source clips in place, including the reference pose. The simplified rig tracks the head, torso and limbs. Finger animation, props and gameplay interactions are outside this viewer. Downloaded HTML embeds the animation file and styles and still loads Three.js from the CDN.
+
 ## Project layout
 
 - `index.html` — the single page and controls.

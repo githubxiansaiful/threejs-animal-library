@@ -115,7 +115,9 @@ h2{
  color:#65766b;
  margin-bottom:8px;
 }
-#model{
+#wardrobe,#motionLibrary{margin-top:14px}
+#outfitDetail{display:block;margin-top:6px;color:#53675a}
+#model,#outfit,#clip{
  width:100%;
  height:43px;
  padding:0 11px;
