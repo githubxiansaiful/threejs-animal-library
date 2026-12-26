@@ -11,10 +11,12 @@ import * as male from './models/male/index.js';
 import * as child from './models/child/index.js';
 import * as girl from './models/girl/index.js';
 import * as mother from './models/mother/index.js';
+import * as man from './models/man/index.js';
+import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
