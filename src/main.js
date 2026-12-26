@@ -2,6 +2,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { T, V, sin, cos, PI, abs, max, min, sqrt, TAU, clamp, mix, makeCanvas, $ } from './shared/core.js';
 import { downloadStandalone } from './shared/download.js';
 import * as cow from './models/cow/index.js';
+import * as bull from './models/bull/index.js';
 import * as rooster from './models/rooster/index.js';
 import * as duck from './models/duck/index.js';
 import * as fish from './models/fish/index.js';
@@ -21,7 +22,7 @@ import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe, crocodile };
+const models = { cow, bull, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe, crocodile };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -773,7 +774,7 @@ function createDogShadow(w,h){
 }
 
 const dogBodyShadow=createDogShadow(
- 2.42,1.08
+ 1.59,.72
 );
 
 dogBodyShadow.position.set(
@@ -782,7 +783,7 @@ dogBodyShadow.position.set(
 
 const dogPawShadows=Array.from(
  {length:4},
- ()=>createDogShadow(.36,.245)
+ ()=>createDogShadow(.245,.17)
 );
 
 function updateDogShadows(){
@@ -804,7 +805,7 @@ function updateDogShadows(){
  for(let i=0;i<4;i++){
 
   const foot=
-   animal.legs[i].foot.position;
+   animal.legs[i].paw;
 
   const shadow=dogPawShadows[i];
 
@@ -1023,7 +1024,7 @@ if(currentType==='duck'){
 
 }
 // ============================================
-// LABRADOR-SPECIFIC LIGHTING
+// DOG LIGHTING
 // ============================================
 
 if(currentType==='dog'){
@@ -1209,7 +1210,9 @@ function load(){
 
  pause(false);
 
- if(currentType==='crocodile'){
+ if(currentType==='bull'){
+  contact.scale.set(1.22,1.14,1);
+ }else if(currentType==='crocodile'){
   contact.scale.set(1.65,1.16,1);
  }else if(currentType==='giraffe'){
   contact.scale.set(1.45,1.15,1);
@@ -1464,6 +1467,7 @@ if(water.visible){
  const isDuck=currentType==='duck';
 
  const waterX=
+  currentType==='bull'?.97:
   currentType==='giraffe'?2.68:
   currentType==='elephant'?2.55:
   isCow?.84:

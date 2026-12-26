@@ -3,7 +3,7 @@ import { create } from './model.js';
 export { create };
 export const metadata = {
 
-  name:'Labrador Retriever',
+  name:'Deshi Village Dog',
 
   id:'animal_dog_01',
 
@@ -13,9 +13,9 @@ export const metadata = {
 
   background:'#f5e8d5',
 
-  center:[.04,.985,0],
+  center:[-.075,.64,0],
 
-  distance:5.15,
+  distance:3.56,
 
   actions:[
    'idle','walk','run',
