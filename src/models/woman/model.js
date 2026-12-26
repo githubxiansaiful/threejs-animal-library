@@ -1,5 +1,6 @@
 import { T, PI, sin, cos } from '../../shared/core.js';
 import { womensWardrobe } from '../../shared/womensWardrobe.js';
+import { satinSet } from './satin.js';
 import { create as createFigure } from '../child/model.js';
 
 const outfits = [
@@ -7,7 +8,8 @@ const outfits = [
  {id:'anarkali',name:'Anarkali & Orna',detail:'Flared coral kameez, cream salwar and deep teal orna'},
  {id:'mustard',name:'Mustard Kurti & Palazzo',detail:'Gold block print with emerald palazzo trousers'},
  {id:'underwear',name:'Bra & Briefs',detail:'Teal sports bra and matching high-waisted briefs with mint trim'},
- {id:'ruby',name:'Ruby Red Bra & Briefs',detail:'Sweetheart neckline, scalloped edging and gold-centred bows'}
+ {id:'ruby',name:'Ruby Red Bra & Briefs',detail:'Sweetheart neckline, scalloped edging and gold-centred bows'},
+ {id:'satin',name:'Crimson Satin & Lace',detail:'Gathered satin bra with floral lace, a pendant and matching bow briefs'}
 ];
 const skin=0xd38c61;
 const design={
@@ -127,7 +129,12 @@ function woman(kit){
   red.push(arc(spine,ruby,5,[[56*s,235,65],[58*s,249,54],[60*s,273,35],
    [61*s,284,0],[60*s,273,-35],[58*s,246,-53],[54*s,220,-62]]));
  }
+ const satin=satinSet(kit);
  return {...wardrobe,faceRows,eye,smile,hair:hairstyle,
+  dispose(){
+   satin.dispose();
+   wardrobe.dispose();
+  },
   update(head,legs,dt){
    if(!base[0].visible)return wardrobe.update(head,legs,dt);
    inverse.copy(spine.quaternion).invert();
@@ -153,12 +160,14 @@ function woman(kit){
     [-48,45,48],[-22,44,47],[-8,35,38]]));
    sport.push(shape(hip,teal,[[-54,46,50],[-30,49,55],[-5,49,56],[16,42,49],[28,23,30]]));
    const side=Math.sign(hip.position.x);
+   satin.addHip(hip,side);
    red.push(shape(hip,ruby,[[-32,47,52],[-12,49,55],[8,47,52],[23,36,40]],
     (p,a,t)=>{p.y+=side*16*sin(a)*(1-t);}));
   },
   setOutfit(id){
    wardrobe.setOutfit(id);
-   for(const part of base)part.visible=id==='underwear'||id==='ruby';
+   for(const part of base)part.visible=id==='underwear'||id==='ruby'||id==='satin';
+   for(const part of satin.parts)part.visible=id==='satin';
    for(const part of sport)part.visible=id==='underwear';
    for(const part of red)part.visible=id==='ruby';
   }
