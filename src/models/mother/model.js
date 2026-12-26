@@ -61,5 +61,5 @@ function mother(kit){
   for(let i=-3;i<=3;i++) oval(head,0xffefd2,i*8,58-1.1*i*i,-107+i*i,5,5,5);
  }
 
- return {...womensWardrobe(kit,outfits),faceRows,eye,smile,hair:hairstyle};
+ return {...womensWardrobe(kit,outfits,hairstyle),faceRows,eye,smile};
 }

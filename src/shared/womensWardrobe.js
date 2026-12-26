@@ -1,7 +1,11 @@
 import { T, PI, sin, cos, makeCanvas, mix } from './core.js';
 import { skirtMotion } from './skirt-motion.js';
 
-export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,waistband,mesh},outfits,design){
+export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,waistband,mesh},styles,hairstyle,design){
+ const outfits=[...styles,{id:'burqa',name:'Black Burqa & Hijab',detail:'Full-length black burqa, draped hijab, niqab and black shoes'}];
+ const burqaIndex=outfits.length-1;
+ const black=0x15171f, scarf=0x1a1d26, edging=0x2c303b;
+ const uncovered=[];
  const {blouse=0xa62435, trousers=0xaa3454,
   sariPrint=['#ffedcb','#ae2036','#bb674b'], anchal='#b22437',
   kameez=['#087674','#06474d','#8dd1ba'], orna=['#f7ac43','#bf4b29'],
@@ -9,6 +13,7 @@ export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,wa
  const gold=0xe6ac4e, ivory=0xffedcb;
  const tunic=parseInt(kameez[0].slice(1),16), top=parseInt(kurtiPrint[0].slice(1),16);
  const groups=outfits.map(()=>[]);
+ const burqa=groups[burqaIndex];
  const [sari,salwar,kurti]=groups;
  const fabrics=[], drapes=[];
  const keep=(group,part)=>{group.push(part);return part;};
@@ -62,6 +67,37 @@ export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,wa
  lower(sari,'cotton',444,151,128,cloth(...sariPrint,16,11));
  lower(salwar,'kameez',flare?302:226,flare?168:139,flare?138:118,cloth(...kameez,12,6));
  lower(kurti,'blockPrint',174,137,111,cloth(...kurtiPrint,16,6));
+ lower(burqa,'burqa',449,159,135,makeCanvas(256,256,(ctx,w,h)=>{
+  ctx.fillStyle='#15171f';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#292c36';ctx.fillRect(0,h-5,w,2);
+ }));
+ // Soft folds continue from the waist under the shoulder drape.
+ function folds(p,a,t){
+  const pleat=(1-t)*(.036*sin(11*a+2*t)+.023*cos(17*a-3*t));
+  p.x*=1+pleat;p.z*=1+pleat;
+ }
+ burqa.push(
+  shape(spine,black,[[76,93,68],[103,98,72],[166,108,82],[225,112,84],[260,108,70],[288,62,48]],folds,detail*2),
+  shape(spine,scarf,[[164,112,99],[189,116,100],[232,126,94],[270,119,81],
+   [294,93,74],[315,76,64],[337,57,51]],(p,a,t)=>{
+    folds(p,a,t);
+    p.y+=(1-t)**2*(70*sin(a)**2+9*sin(3*a));
+   },detail*2));
+
+ function hair(head){
+  const start=head.children.length;
+  hairstyle(head);
+  uncovered.push(...head.children.slice(start));
+  // The eye slit and veil follow head turns independently of the shoulders.
+  burqa.push(
+   shape(head,black,[[70,75,74,-2],[95,74,75,-4],[122,67,69,-6],
+    [144,51,54,-7],[159,29,31,-7],[164,3,4,-7]],null,detail*2),
+   shape(head,scarf,[[15,80,56,-22],[50,77,62,-19],[76,75,63,-15],[98,71,61,-14]],
+    (p,a)=>{p.z+=12*sin(a)**2;},detail*2),
+   shape(head,black,[[-86,105,113],[-42,91,94],[1,80,79],[31,76,77],[49,75,74]],
+    (p,a,t)=>{folds(p,a,t);p.y+=(41*sin(a)**2+6*sin(2*a))*(1-t)**2;},detail*2),
+   shape(head,edging,[[47,76,75],[50,75,75]],null,detail*2));
+ }
 
  const bodice=[[87,94,68],[100,96,72],[133,94,71],[175,101,76,3],
   [208,106,80,5],[235,105,74,3],[259,102,63],[278,76,48],[292,40,37]];
@@ -134,8 +170,8 @@ export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,wa
  }
  keep(kurti,arc(spine,gold,2,[[0,233,83],[0,209,87],[0,174,81]]));
  for(let i=0;i<4;i++)keep(kurti,oval(spine,blouse,0,228-i*15,86,4,4,3));
- arc(spine,gold,1.8,[[-36,302,0],[-34,286,35],[0,262,64],[34,286,35],[36,302,0]]);
- oval(spine,gold,0,258,67,6,8,3);
+ uncovered.push(arc(spine,gold,1.8,[[-36,302,0],[-34,286,35],[0,262,64],[34,286,35],[36,302,0]]),
+  oval(spine,gold,0,258,67,6,8,3));
  function sleeve(arm,elbow,hand,short){
   short.forEach(p=>p.visible=false);
   keep(sari,shape(arm,blouse,[[-104,34,36],[-65,36,38],[0,38,40],[30,29,30],[40,10,13]]));
@@ -145,11 +181,16 @@ export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,wa
     [0,38,40],[28,30,29],[40,10,11]],45,color));
    keep(group,shape(elbow,gold,[[end+137,30,30],[end+145,30,30]]));
   }
-  for(const [y,color] of [[2,gold],[8,blouse],[13,gold]])shape(hand,color,[[y,19,19],[y+4,19,19]]);
+  for(const [y,color] of [[2,gold],[8,blouse],[13,gold]])uncovered.push(shape(hand,color,[[y,19,19],[y+4,19,19]]));
+  burqa.push(limb(arm,elbow,[[-285,21,22],[-267,25,26],[-249,37,38],[-219,39,40],
+   [-164,38,40],[-130,38,40],[-59,41,43],[0,42,44],[29,32,33],[39,12,13]],50,black),
+   shape(elbow,edging,[[-145,22,23],[-139,24,25]]));
  }
  function shorts(short,hip,knee,leg){
   short.forEach(p=>p.visible=false);
   leg.visible=false;
+  burqa.push(limb(hip,knee,[[-461,29,31],[-437,34,35],[-348,39,41],[-234,38,40],
+   [-139,37,39],[-40,37,39],[12,31,32]],60,black));
   const loose=limb(hip,knee,[[-454,25,25],[-433,29,31],[-370,42,43],[-279,41,43],
    [-234,37,38],[-181,36,37],[-80,36,37],[10,32,33]],60,ivory);
   sari.push(loose);
@@ -161,12 +202,18 @@ export function womensWardrobe({shape,oval,arc,printed,limb,body,spine,detail,wa
  function shirtLayers(top,hem,collar){
   waistband.visible=top.visible=hem.visible=collar.visible=false;
  }
+ function shoe(foot,sandals){
+  uncovered.push(...sandals);
+  burqa.push(shape(foot,0x0e1015,[[-55,32,71,25],[-50,36,76,25],[-43,36,76,25]]),
+   shape(foot,0x242631,[[-44,36,76,25],[-28,35,74,24],[-16,33,63,16],[-4,29,48,3],[12,27,32]]));
+ }
  function setOutfit(id){
   for(const group of groups) for(const part of group) part.visible=false;
   const selected=groups[outfits.findIndex(item=>item.id===id)];
+  for(const part of uncovered)part.visible=selected!==burqa;
   for(const part of selected)part.visible=true;
  }
- return {outfits,shirtLayers,sleeve,shorts,shoe(){},
+ return {outfits,shirtLayers,sleeve,shorts,shoe,hair,
   setOutfit,update(head,legs,dt){for(const deform of drapes)deform(legs,dt);},
   dispose(){for(const map of fabrics)map.dispose();}
  };

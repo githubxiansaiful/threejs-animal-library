@@ -75,7 +75,7 @@ function woman(kit){
    [118,20,11,55,-10],[129,13,8,47,10],[139,5,6,32,18]]);
  }
 
- const wardrobe=womensWardrobe(kit,outfits,design);
+ const wardrobe=womensWardrobe(kit,outfits,hairstyle,design);
  const {spine,body}=kit;
  const teal=0x105363, mint=0x79d9c6;
  // The rig normally stops beneath the sleeves and skirt. Complete those
@@ -130,7 +130,7 @@ function woman(kit){
    [61*s,284,0],[60*s,273,-35],[58*s,246,-53],[54*s,220,-62]]));
  }
  const satin=satinSet(kit);
- return {...wardrobe,faceRows,eye,smile,hair:hairstyle,
+ return {...wardrobe,faceRows,eye,smile,
   dispose(){
    satin.dispose();
    wardrobe.dispose();
