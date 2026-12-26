@@ -7,6 +7,7 @@ import * as duck from './models/duck/index.js';
 import * as fish from './models/fish/index.js';
 import * as tiger from './models/tiger/index.js';
 import * as elephant from './models/elephant/index.js';
+import * as giraffe from './models/giraffe/index.js';
 import * as dog from './models/dog/index.js';
 import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
@@ -19,7 +20,7 @@ import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -1202,7 +1203,9 @@ function load(){
 
  pause(false);
 
- if(currentType==='elephant'){
+ if(currentType==='giraffe'){
+  contact.scale.set(1.45,1.15,1);
+ }else if(currentType==='elephant'){
   contact.scale.set(1.9,1.8,1);
  }else if(currentType==='duck'){
 
@@ -1453,6 +1456,7 @@ if(water.visible){
  const isDuck=currentType==='duck';
 
  const waterX=
+  currentType==='giraffe'?2.68:
   currentType==='elephant'?2.55:
   isCow?.84:
   isRooster?1.01:
