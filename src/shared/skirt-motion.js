@@ -4,7 +4,7 @@ const smooth = T.MathUtils.smoothstep;
 
 // The open loft runs from hem to waist, with a duplicate vertex at the back seam.
 // All calculations stay in pelvis space, independent of world scale and heading.
-export function skirtMotion(mesh, spine, segments) {
+export function skirtMotion(mesh, spine, segments, ease=0) {
  const geometry = mesh.geometry;
  const position = geometry.attributes.position;
  const normal = geometry.attributes.normal;
@@ -80,7 +80,8 @@ export function skirtMotion(mesh, spine, segments) {
   let rearDrop=length;
   for(let n=0;n<2;n++){
    const k=knees[n], v=shins[n];
-   drop=Math.min(drop,Math.max(70,k.y+12));
+   const belowKnee=clamp((length-235)/219);
+   drop=Math.min(drop,Math.max(70,k.y+12+belowKnee*Math.max(0,v.y-12)));
    // A folded calf can cross a horizontal hem twice. Lift the trailing
    // panel over its path before the ankle starts moving back down.
    const folded=smooth(-v.z,90,195);
@@ -114,7 +115,7 @@ export function skirtMotion(mesh, spine, segments) {
      const center=mix(legs[n].hip.position.x,knee.x,thigh)+shin.x*calf;
      const travel=(knee.z*thigh+shin.z*calf)*direction;
      const slope=Math.abs(knee.z)/Math.max(80,knee.y);
-     const margin=48+26*slope;
+     const margin=48+ease+26*slope;
      const outside=Math.max(0,Math.abs(knee.x)-90)*thigh;
      const extent=travel+margin+Math.abs(center)*.32+outside*.15;
      if(center*side[j]>0){
@@ -159,9 +160,9 @@ export function skirtMotion(mesh, spine, segments) {
       if(u>.15){
        const dx=x-hipX-u*vx, dy=down-u*knee.y, dz=forward-u*knee.z;
        const distanceSq=dx*dx+dy*dy+dz*dz;
-       if(distanceSq<56*56){
+      if(distanceSq<(56+ease)**2){
         const distance=Math.sqrt(distanceSq);
-        const radius=47-8*u;
+       const radius=47+ease-8*u;
         const push=Math.max(0,radius+6-distance);
         const amount=(push<12 ? push*push/24 : push-6)/Math.max(1,distance);
         x+=dx*amount;
@@ -174,9 +175,9 @@ export function skirtMotion(mesh, spine, segments) {
        const t=clamp((dx*shin.x+dy*shin.y+dz*shin.z)/shin.lengthSq());
        const rx=dx-t*shin.x, ry=dy-t*shin.y, rz=dz-t*shin.z;
        const distanceSq=rx*rx+ry*ry+rz*rz;
-       if(distanceSq<49*49){
+       if(distanceSq<(49+ease)**2){
         const distance=Math.sqrt(distanceSq);
-        const push=49-distance;
+        const push=49+ease-distance;
         const amount=(push<18 ? push*push/36 : push-9)/Math.max(1,distance);
         x+=rx*amount;
         down+=ry*amount;

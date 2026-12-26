@@ -163,12 +163,12 @@ export function create(quality = 'High', options = {}) {
  const navy = 0x193651, cuff = 0x315471, leather = 0x904221;
  // Design units follow the reference silhouette. Face local +Z along viewer +X.
  const body = joint(root, 'Pelvis', 0, 0);
- const scale = .0015;
+ const scale = options.scale ?? .0015;
  body.scale.setScalar(scale);
  body.rotation.y = PI/2;
  const spine = joint(body, 'Chest', 0, 4);
- oval(body, navy, 0, -4, 0, 98, 52, 62);
- const style = options.style?.({shape,oval,arc,printed,limb,body,spine,hair,shirt,trim,detail});
+ const waistband = oval(body, navy, 0, -4, 0, 98, 52, 62);
+ const style = options.style?.({shape,oval,arc,mesh,printed,limb,body,spine,hair,shirt,trim,detail,waistband});
  const bell = x => Math.exp(-x*x);
  function drape(p,a) {
   const fold = (1.6*sin(9*a+p.y*.01)+1.2*sin(14*a))*bell((p.y-25)/93)
@@ -181,11 +181,11 @@ export function create(quality = 'High', options = {}) {
   [132,94,64],[192,99,67],[236,105,65],[264,98,57],[278,80,50],[289,45,40],[291,34,34]],drape);
  printed(top,'top');
  const hem = shape(spine, trim, [[9,103,67],[12,104,68],[15,103,68]],drape);
- style?.shirtLayers(top,hem);
- shape(spine, trim, [[287,48,44],[295,43,40],[300,32,33]]);
+ const collar=shape(spine, trim, [[287,48,44],[295,43,40],[300,32,33]]);
+ style?.shirtLayers(top,hem,collar);
  shape(spine, skin, [[290,39,36],[303,33,32],[320,31,31],[356,36,37]]);
  const head = joint(spine, 'Head', 0, 331);
- head.scale.setScalar(1.055);
+ head.scale.setScalar(options.headScale ?? 1.055);
  // Sculpt the bridge, nostrils, cheeks, eye sockets and chin into one surface.
  function features(x,y) {
   const side = Math.abs(x);
@@ -335,7 +335,7 @@ export function create(quality = 'High', options = {}) {
    [-342,31,33,-6,-2*s],[-306,31,34,-5,-2*s],[-266,28,30,-1],
    [-244,28,30,0],[-234,28,30,0],[-219,29,31,0],[-184,33,35],[-133,37,39],[-110,36,37]],55);
   casual.push(...parts.slice(shortsStart));
-  style?.shorts(parts.slice(shortsStart,shortsStart+2));
+  style?.shorts(parts.slice(shortsStart,shortsStart+2),hip,knee,parts[shortsStart+2]);
   formal.push(limb(hip,knee,[[-458,33,35],[-442,35,36],[-370,36,39],[-295,38,41],
    [-234,39,42],[-173,46,47],[-85,52,55],[-17,54,61],[16,35,36]],70,suit));
   const sandalStart = parts.length;
@@ -377,8 +377,18 @@ export function create(quality = 'High', options = {}) {
   mat.needsUpdate = true;
  }
  function setOutfit(id) {
-  if (outfit===id || !playerOutfits.some(item=>item.id===id)) return;
+  if (outfit===id || !outfits.some(item=>item.id===id)) return;
   outfit = id;
+  if(style?.setOutfit){
+   for(const part of [...formal,...shoes,...socks,...shades]) part.visible=false;
+   style.setOutfit(id);
+  } else {
+   dressPlayer(id);
+  }
+  for (const bendLimb of bends) bendLimb();
+  style?.update(head,legs,0);
+ }
+ function dressPlayer(id) {
   const dress = id==='navy-suit', lime = id==='bunny-tee', teal = id==='elephant-shirt';
   const topColor = lime ? 0x9cd92a : teal ? 0x00999e : dress ? suit : shirt;
   const bottom = lime ? 0x7ca2cb : teal ? 0xf3f4f0 : dress ? suit : navy;
@@ -396,10 +406,9 @@ export function create(quality = 'High', options = {}) {
    for (const item of items) item.visible = visible;
   }
   style?.setClassic(id==='classic');
-  for (const bendLimb of bends) bendLimb();
-  style?.update(head,legs,0);
  }
- setOutfit('classic');
+ const outfits=style?.outfits ?? playerOutfits;
+ setOutfit(outfits[0].id);
  const motion = createMotion({body,spine,head,arms,legs,scale});
 
  let animation = 'idle', velocity = 0, time = 0, phase = 0;
@@ -476,7 +485,7 @@ export function create(quality = 'High', options = {}) {
  }
  update(0);
  return {
-  root, parts, bones, legs, update, setOutfit, outfits:playerOutfits, clips:motion.ready,
+  root, parts, bones, legs, update, setOutfit, outfits, clips:motion.ready,
   get outfit() { return outfit; },
   setAnimation(name) { animation = name; },
   get animation() { return animation; },
