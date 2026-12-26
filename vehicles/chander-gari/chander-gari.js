@@ -67,6 +67,10 @@ export function createChanderGari(options={}){
  const steering={FrontLeft:find('SteeringFrontLeft'),FrontRight:find('SteeringFrontRight')};
  const steeringWheel=find('SteeringWheel'),rest=steeringWheel.quaternion.clone();
  const spare=find('SpareWheel'),rack=find('RoofRack');
+ const doors={driver:find('DriverDoor'),passenger:find('PassengerDoor')};
+ function setDoorOpen(amount,side='driver'){
+  doors[side].rotation.y=(side==='driver'?1:-1)*1.28*T.MathUtils.clamp(amount,0,1);
+ }
  spare.visible=options.spareWheel??true;rack.visible=options.roofRack??true;
  const attachments=Object.fromEntries(['DriverCamera','PassengerCamera','ChaseTarget',
   'DriverSeat','FrontPassengerSeat','DriverEntry','FrontPassengerEntry','RearPassengerEntry',
@@ -89,7 +93,7 @@ export function createChanderGari(options={}){
  let disposed=false;
  return {root,body:find('Body'),chassis:find('Chassis'),wheels,steering,suspension,steeringWheel,
   spare,rack,attachments,wheelRadius:radius,wheelbase:2*axleX,track,
-  setSteering,setWheelRotation,setHeadlights,
+  setSteering,setWheelRotation,setHeadlights,doors,setDoorOpen,
   setBodyColor:value=>materials.body.color.set(value),
   dispose(){
    if(disposed)return;

@@ -21,8 +21,9 @@ import * as man from './models/man/index.js';
 import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
+import * as chanderGari from '../vehicles/chander-gari/library.js';
 
-const models = { cow, bull, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe, crocodile };
+const models = { cow, bull, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe, crocodile, chanderGari };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -535,6 +536,10 @@ function view(name='Free'){
 
  })[name]);
 
+}else if(currentType==='chanderGari'){
+ if(name==='Free')offset.set(.47,.16,1);
+ if(name==='Side')offset.set(0,.11,1);
+ offset.normalize().multiplyScalar(cfg.distance);
 }else if(currentType==='crocodile'&&(name==='Front'||name==='Rear')){
  offset.normalize().multiplyScalar(4.95);
 }else if(cfg.category==='Human Characters'){
@@ -1149,6 +1154,7 @@ function showPlayerControls(model){
  };
 }
 
+const syncBoarding=chanderGari.bindBoarding($('board'),()=>animal?.driver,()=>pause(false));
 function load(){
 
  animal?.dispose();
@@ -1165,6 +1171,9 @@ function load(){
  const cfg=config();
 
  animal=models[currentType].create($('quality').value);
+ syncBoarding();
+ $('auto').parentElement.style.display=animal.driver?'none':'';
+ $('animations').parentElement.querySelector('h2').textContent=animal.driver?'Driver interaction':'Animation';
  showPlayerControls(animal);
 
  scene.add(animal.root);
@@ -1210,7 +1219,9 @@ function load(){
 
  pause(false);
 
- if(currentType==='bull'){
+ if(currentType==='chanderGari'){
+  contact.scale.set(1.86,1.45,1);
+ }else if(currentType==='bull'){
   contact.scale.set(1.22,1.14,1);
  }else if(currentType==='crocodile'){
   contact.scale.set(1.65,1.16,1);
@@ -1431,9 +1442,10 @@ function frame(now){
   const scaledTime=
    dt*Number($('speed').value);
 
-  behaviour(scaledTime);
+  if(!animal.driver)behaviour(scaledTime);
 
   animal.update(scaledTime);
+  if(animal.driver)syncBoarding();
  }
 
  motion.subVectors(position,oldPosition);

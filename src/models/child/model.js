@@ -413,7 +413,8 @@ export function create(quality = 'High', options = {}) {
 
  let animation = 'idle', velocity = 0, time = 0, phase = 0;
  const weights = {run:0, wave:0, point:0, look:0, nod:0, squat:0, bow:0};
- function update(dt) {
+ const rig = {body,spine,head,arms,legs,scale};
+ function update(dt,adjustPose) {
   time += dt;
   const blend = 1-Math.exp(-6*dt);
   for (const key in weights) {
@@ -426,6 +427,8 @@ export function create(quality = 'High', options = {}) {
   spine.scale.y = 1+.006*sin(time*2.6);
   if (!motion.sample(animation,dt,time)) proceduralPose(dt);
   motion.blend(dt);
+  // Apply optional contact constraints before the sleeves and legs deform.
+  adjustPose?.(rig);
   for (const bendLimb of bends) bendLimb();
   style?.update(head,legs,dt);
  }

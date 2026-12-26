@@ -2,6 +2,8 @@
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createChanderGari } from './chander-gari.js';
+import { createBoarding } from './boarding.js';
+import { bindBoarding } from './library.js';
 
 const $=id=>document.getElementById(id),stage=$('stage');
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});
@@ -49,7 +51,7 @@ const views={
  'Driver interior':'DriverCamera','Passenger interior':'PassengerCamera'
 };
 for(const name of Object.keys(views))$('camera').add(new Option(name,name));
-let vehicle,spin=0,paint='#08786c',interior=false,dirty=true,frameCalls=0;
+let vehicle,driver,spin=0,paint='#08786c',interior=false,dirty=true,frameCalls=0;
 const wire=new T.MeshBasicMaterial({color:0x114d47,wireframe:true});
 function showWire(){
  vehicle.root.traverse(o=>{if(o.isMesh)o.material=$('wire').checked?wire:o.userData.finish;});
@@ -60,6 +62,11 @@ function build(){
  vehicle?.dispose();
  vehicle=createChanderGari({bodyColor:paint,detail:$('detail').value,roofRack:$('rack').checked,spareWheel:$('spare').checked});
  scene.add(vehicle.root);
+ if(driver)driver.setVehicle(vehicle);
+ else{
+  driver=createBoarding(vehicle);
+  scene.add(driver.root);
+ }
  vehicle.root.traverse(o=>{
   if(o.isMesh){
    o.userData.finish=o.material;
@@ -86,7 +93,9 @@ function view(){
  if(interior){
   $('auto').checked=controls.autoRotate=false;
   vehicle.attachments[preset].getWorldPosition(camera.position);
-  controls.target.copy(camera.position).add(new T.Vector3(1,preset==='DriverCamera'?-.48:-.176,preset==='DriverCamera'?0:-.395).multiplyScalar(.31));
+  const occupied=preset==='DriverCamera'&&driver.seated;
+  if(occupied)camera.position.add(new T.Vector3(.17,.075,0));
+  controls.target.copy(camera.position).add(new T.Vector3(1,preset==='DriverCamera'?(occupied?-.67:-.48):-.176,preset==='DriverCamera'?0:-.395).multiplyScalar(.31));
  }else{
   const dir=new T.Vector3(...preset).normalize();
   controls.target.set(0,1.17,0);
@@ -137,10 +146,19 @@ $('detail').onchange=build;
 $('steer').oninput=steer;
 $('center').onclick=()=>{$('steer').value=0;steer();};
 build();resize();
+const syncBoarding=bindBoarding($('board'),()=>driver,()=>{
+ $('auto').checked=controls.autoRotate=false;
+ if(interior){$('camera').selectedIndex=0;view();}
+});
 new ResizeObserver(resize).observe(stage);
 let last=performance.now();
 function draw(now){
  const dt=Math.min(.07,(now-last)/1000);last=now;
+ driver.hideHead($('camera').value==='Driver interior'&&driver.progress>.65);
+ const moving=driver.busy;
+ driver.update(dt);
+ if(moving&&!driver.busy&&interior)view();
+ syncBoarding();dirty=true;
  if($('spin').checked){spin=(spin+dt*1.86)%(Math.PI*2);vehicle.setWheelRotation(spin);dirty=true;}
  if(controls.autoRotate)controls.update(dt);
  if(dirty){

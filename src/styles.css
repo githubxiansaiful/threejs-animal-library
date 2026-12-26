@@ -265,6 +265,18 @@ output{
  margin-top:17px;
 }
 .options label{font-size:12px}
+#board:not([hidden]){
+ display:block;
+ border-radius:14px;
+ background:#175841;
+ color:white;
+ border:1px solid #ffffff80;
+ box-shadow:0 4px 14px #10251930;
+ font-weight:650;
+ padding:11px 20px;
+}
+#board[hidden]{display:none}
+#board:disabled{background:#445d52;cursor:wait}
 footer{
  left:calc((100% - 330px)/2);
  bottom:22px;

@@ -85,7 +85,7 @@ function plate(b,s,x,y){
  label(b,[x+.016*s,y,0],.436,.212,s,0);
  for(const z of [-.198,.198])b.tube(alloy,[x,y,z],[x+.022*s,y,z],.009,6);
 }
-function fenders(b,s){
+function fenders(body,b,s){
  const {panel,rod,box}=b;
  const front=[[.73,.705],[.862,.705],[.972,.927],[1.067,1.028],[1.166,1.071],[1.807,1.071],
   [1.921,1.055],[2.029,1.002],[2.136,.908],[2.186,.901],[2.173,.959],[2.152,1.006],[2.093,1.073],[2.024,1.128],
@@ -105,10 +105,18 @@ function fenders(b,s){
  box(black,-axleX,.872,.592*s,1.084,.342,.055);
  for(const x of [-1.968,-.95])box(paint,x,.864,.728*s,.045,.331,.247);
  // Low scalloped cutaway doors leave the front cabin open above the sill.
+ const hinge=group(body,s>0?'DriverDoor':'PassengerDoor',.709,0,.902*s);
+ // Panels are drawn in body coordinates. Offset the assembly to its hinge.
+ b.use(group(hinge,'DoorPanel',-.709,0,-.902*s));
  const door=[[-.321,.708],[.711,.708],[.711,1.369],[.587,1.369],[.526,1.33],
   [.42,1.094],[.334,1.036],[.237,1.016],[-.098,1.016],[-.195,1.061],[-.253,1.265],[-.321,1.31]];
  panel(paint,door,.837*s,.068,.006);
  rod(black,.012,...door.slice(2).map(([x,y])=>[x,y,.87*s]));
+ rod(chrome,.014,[-.207,.959,.876*s],[-.207,.959,.917*s],[-.05,.959,.917*s],[-.05,.959,.876*s]);
+ box(black,-.127,.956,.878*s,.211,.052,.012);
+ box(0x274e44,.168,.899,.793*s,.848,.204,.027,.012);
+ rod(chrome,.013,[-.121,.931,.79*s],[-.121,.931,.731*s],[.098,.931,.731*s],[.098,.931,.79*s]);
+ b.use(body);
  box(black,.195,.765,.847*s,1.115,.027,.073);
  box(yellow,.242,.713,.88*s,1.23,.032,.019);
  box(alloy,.152,.556,.919*s,1.201,.045,.199,.016);
@@ -118,8 +126,6 @@ function fenders(b,s){
   box(paint,.703,y,.882*s,.135,.048,.028);
   b.tube(chrome,[.709,y-.04,.902*s],[.709,y+.04,.902*s],.016);
  }
- rod(chrome,.014,[-.207,.959,.876*s],[-.207,.959,.917*s],[-.05,.959,.917*s],[-.05,.959,.876*s]);
- box(black,-.127,.956,.878*s,.211,.052,.012);
  panel(paint,[[.722,.709],[.855,.709],[1.012,1.048],[.989,1.262],[.722,1.454]],.822*s,.095,.007);
 }
 function rails(b,s){
@@ -186,7 +192,7 @@ export function coachwork(root,b){
  const body=group(root,'Body');
  b.use(body);
  front(body,b);rear(body,b);windshield(b);
- for(const s of [-1,1]){fenders(b,s);rails(b,s);}
+ for(const s of [-1,1]){fenders(body,b,s);rails(b,s);}
  b.box('roof',-.753,2.189,0,3.113,.115,1.857,.052);
  b.box(paint,-.753,2.144,0,3.134,.035,1.869,.014);
  b.box(0xbc5726,-.753,2.163,0,3.103,.017,1.845,.008);
