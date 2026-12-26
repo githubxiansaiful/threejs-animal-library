@@ -1,4 +1,5 @@
-import { T, sin, cos, TAU, mix, clamp } from '../../shared/core.js';
+import { T, clamp } from '../../shared/core.js';
+import { skinnedLoft } from '../../shared/skinned-loft.js';
 import { coat } from './coat.js';
 
 const cache=new Map();
@@ -23,51 +24,7 @@ export function release(q){
 }
 
 function build(q,{body,head,jaw,legs,tail}){
- const p=[],uv=[],colors=[],indices=[],joints=[],weights=[],seams=[];
- const n=[10,16,24][q], small=[6,8,12][q], color=new T.Color();
- const solid=()=>[956,964];
- function vertex(x,y,z,tex,bone,next=bone,t=0){
-  p.push(x,y,z);uv.push(tex[0]/1024,1-tex[1]/1024);
-  colors.push(color.r,color.g,color.b);
-  joints.push(bone.slot,next.slot,0,0);weights.push(1-t,t,0,0);
- }
- // Cross sections [axis, centre, lateral offset, radius, half-width].
- function loft(vertical,rows,segments,tint,paint,binding,steps=1){
-  color.setHex(tint);
-  const count=(rows.length-1)*steps;
-  for(let i=0;i<=count;i++){
-   const k=Math.min(rows.length-2,Math.floor(i/steps)),t=i/steps-k;
-   const [axis,c,z,r,w]=rows[k].map((b,j)=>{
-    const a=rows[Math.max(k-1,0)][j],d=rows[k+1][j],e=rows[Math.min(k+2,rows.length-1)][j];
-    return mix(b,d,t)+.5*t*(1-t)*((2*b-a-d)*(1-t)+(2*d-b-e)*t);
-   });
-   const bind=binding(axis);
-   seams.push([p.length/3,p.length/3+segments]);
-   for(let j=0;j<=segments;j++){
-    const u=j/segments, a=TAU*u, b=c+r*cos(a), index=p.length/3;
-    vertex(vertical?b:axis,vertical?axis:b,z+w*sin(a),paint(2*Math.min(u,1-u),axis),...bind);
-    if(!i||!j)continue;
-    const l=index-segments-2;
-    if(vertical)indices.push(l,index,l+1,l,index-1,index);
-    else indices.push(l,l+1,index,l,index,index-1);
-   }
-  }
- }
- function oval(bone,tint,x,y,z,rx,ry,rz,tilt=0,seg=small){
-  color.setHex(tint);
-  const rings=Math.ceil(seg*.6);
-  for(let i=0;i<=rings;i++){
-   const a=Math.PI*(i/rings-.5);
-   for(let j=0;j<seg;j++){
-    const b=TAU*j/seg,k=p.length/3,next=j===seg-1?k-seg+1:k+1;
-    const dy=ry*sin(a),dz=rz*cos(a)*sin(b);
-    vertex(x+rx*cos(a)*cos(b),y+dy*cos(tilt)-dz*sin(tilt),z+dz*cos(tilt)+dy*sin(tilt),solid(),bone);
-    if(i>1)indices.push(k-seg,k,next-seg);
-    if(i&&i<rings)indices.push(next-seg,k,next);
-   }
-  }
- }
- const fixed=b=>()=>[b];
+ const {loft,oval,fixed,solid,finish,n,small}=skinnedLoft(q);
  const fur=(u,x)=>[6+1008*clamp((x+.87)/1.86),6+462*u];
  loft(false,[[-.87,.83,0,0,0],[-.81,.85,0,.19,.135],[-.67,.85,0,.287,.216],
   [-.48,.86,0,.302,.229],[-.22,.86,0,.258,.19],[.06,.84,0,.284,.214],
@@ -132,25 +89,5 @@ function build(q,{body,head,jaw,legs,tail}){
   const b=clamp((-.76-x)/.13,0,8),i=Math.min(7,Math.floor(b));
   return [tail[i],tail[i+1],b-i];
  });
- const g=new T.BufferGeometry();
- // Pack attributes once. The rig has fewer than 256 joints and paired
- // complementary weights, so neither indices nor colours need floats.
- g.setAttribute('position',new T.Float32BufferAttribute(p,3));
- g.setAttribute('color',new T.Uint8BufferAttribute(colors.map(x=>Math.round(x*255)),3,true));
- g.setAttribute('uv',new T.Uint16BufferAttribute(uv.map(x=>Math.round(x*65535)),2,true));
- for(let i=0;i<weights.length;i+=4){
-  weights[i]=Math.round(weights[i]*255);
-  weights[i+1]=255-weights[i];
- }
- g.setAttribute('skinWeight',new T.Uint8BufferAttribute(weights,4,true));
- g.setAttribute('skinIndex',new T.Uint8BufferAttribute(joints,4));
- g.setIndex(indices);g.computeVertexNormals();
- const normal=g.attributes.normal, v=new T.Vector3(), other=new T.Vector3();
- for(const [a,b] of seams){
-  v.fromBufferAttribute(normal,a).add(other.fromBufferAttribute(normal,b)).normalize();
-  normal.setXYZ(a,v.x,v.y,v.z);normal.setXYZ(b,v.x,v.y,v.z);
- }
- return g;
+ return finish();
 }
-
-
