@@ -5,6 +5,7 @@ import * as cow from './models/cow/index.js';
 import * as rooster from './models/rooster/index.js';
 import * as duck from './models/duck/index.js';
 import * as fish from './models/fish/index.js';
+import * as tiger from './models/tiger/index.js';
 import * as dog from './models/dog/index.js';
 import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
@@ -17,7 +18,7 @@ import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -395,6 +396,8 @@ batch(
 
 // ============================================
 const actionInfo={
+ stalk:['⤳','Stalk'],
+ roar:['♫','Roar'],
  swim:['≈','Swim'],
  dart:['➜','Dart'],
  rise:['↗','Rise'],
@@ -1208,7 +1211,7 @@ function load(){
 }else{
 
  contact.scale.setScalar(
-  currentType==='cow'?1:.73
+  currentType==='cow'||currentType==='tiger'?1:.73
  );
 
 }
