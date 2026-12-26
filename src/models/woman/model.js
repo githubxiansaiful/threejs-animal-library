@@ -1,12 +1,15 @@
-import { PI, sin, cos } from '../../shared/core.js';
+import { T, PI, sin, cos } from '../../shared/core.js';
 import { womensWardrobe } from '../../shared/womensWardrobe.js';
 import { create as createFigure } from '../child/model.js';
 
 const outfits = [
  {id:'jamdani',name:'Jamdani Saree',detail:'Violet saree with woven diamond motifs and a fuchsia border'},
  {id:'anarkali',name:'Anarkali & Orna',detail:'Flared coral kameez, cream salwar and deep teal orna'},
- {id:'mustard',name:'Mustard Kurti & Palazzo',detail:'Gold block print with emerald palazzo trousers'}
+ {id:'mustard',name:'Mustard Kurti & Palazzo',detail:'Gold block print with emerald palazzo trousers'},
+ {id:'underwear',name:'Bra & Briefs',detail:'Teal sports bra and matching high-waisted briefs with mint trim'},
+ {id:'ruby',name:'Ruby Red Bra & Briefs',detail:'Sweetheart neckline, scalloped edging and gold-centred bows'}
 ];
+const skin=0xd38c61;
 const design={
  blouse:0x94245e,trousers:0x106052,diamonds:true,flare:true,
  sariPrint:['#593795','#d23881','#ffdfa0'],anchal:'#d23881',
@@ -17,7 +20,7 @@ const design={
 export function create(quality='High'){
  return createFigure(quality,{
   name:'human_woman_23_01',scale:.00169,headScale:.94,
-  skin:0xd38c61,hair:0x27191b,style:woman
+  skin,hair:0x27191b,style:woman
  });
 }
 
@@ -70,5 +73,94 @@ function woman(kit){
    [118,20,11,55,-10],[129,13,8,47,10],[139,5,6,32,18]]);
  }
 
- return {...womensWardrobe(kit,outfits,design),faceRows,eye,smile,hair:hairstyle};
+ const wardrobe=womensWardrobe(kit,outfits,design);
+ const {spine,body}=kit;
+ const teal=0x105363, mint=0x79d9c6;
+ // The rig normally stops beneath the sleeves and skirt. Complete those
+ // sections for both sets, using the same joint frames as the limbs.
+ const base=[
+  shape(spine,skin,[[28,85,58],[56,90,64],[98,84,60],[131,86,62],[165,94,69],
+   [210,97,72,4],[239,99,68,2],[259,98,58],[275,82,47],[288,48,37],[296,34,32]])
+ ];
+ const sport=[
+  shape(spine,teal,[[157,95,71],[179,99,75,3],[206,103,79,5],[228,104,75,4],
+   [243,103,68,2]],(p,a,t)=>{p.y-=t**3*(19*sin(a)**4+8*cos(a)**12);}),
+  shape(spine,mint,[[154,95,71],[158,96,72],[164,97,73]]),
+  shape(body,teal,[[-55,18,31],[-44,66,51],[-25,96,65],[1,103,73],
+   [29,101,72],[58,94,68]]),
+  shape(body,mint,[[51,97,70],[60,95,69],[64,94,68]])
+ ];
+ // Keep the waist inside the pelvis-mounted band as the chest bends.
+ const torso=base[0].geometry;
+ const position=torso.attributes.position;
+ const rest=position.clone();
+ const inverse=new T.Quaternion(), anchored=new T.Vector3(), point=new T.Vector3();
+ const weights=new Float32Array(position.count);
+ for(let i=0;i<weights.length;i++){
+  weights[i]=1-T.MathUtils.smoothstep(rest.getY(i),56,152);
+ }
+ const ruby=0xc61436, wine=0x800e2b, rose=0xff8690;
+ const neckline=a=>23*sin(a)**4+24*cos(a)**22+9*Math.max(0,-cos(a));
+ const red=[
+  shape(spine,ruby,[[166,97,74,1],[187,101,78,4],[209,105,80,5],
+   [231,105,77,4],[246,103,71,2]],(p,a,t)=>{p.y-=t**3*neckline(a);},detail*2),
+  shape(spine,rose,[[240,105,76,3],[246,104,73,2]],(p,a,t)=>{
+   p.y-=neckline(a)+2*(1-t)*cos(24*a);
+   p.z+=9*cos(a)**15;
+  },detail*3,2),
+  shape(spine,wine,[[158,96,72],[167,98,75,1],[172,99,76,2]],
+   (p,a,t)=>{p.y+=2*(1-t)*cos(24*a);},detail*3,2),
+  shape(body,ruby,[[-55,18,31],[-43,58,49],[-20,95,65],[4,104,74],[37,100,72]]),
+  shape(body,wine,[[29,102,74],[39,101,73],[48,98,71]],
+   (p,a,t)=>{p.y-=10*Math.max(0,cos(a))**10+2*t*cos(24*a);},detail*3,2)
+ ];
+ for(const [parent,y,z] of [[spine,217,86],[body,31,75]]){
+  for(const s of [-1,1]){
+   red.push(oval(parent,rose,s*8,y+1,z,7,5,3));
+   red.at(-1).rotation.z=s*.42;
+  }
+  red.push(oval(parent,gold,0,y,z+3,3.8,3.8,3));
+ }
+ for(const s of [-1,1]){
+  sport.push(arc(spine,teal,8,[[50*s,225,65],[54*s,246,56],[57*s,273,37],
+   [58*s,285,0],[57*s,273,-37],[54*s,246,-53],[50*s,222,-62]]));
+  red.push(arc(spine,ruby,5,[[56*s,235,65],[58*s,249,54],[60*s,273,35],
+   [61*s,284,0],[60*s,273,-35],[58*s,246,-53],[54*s,220,-62]]));
+ }
+ return {...wardrobe,faceRows,eye,smile,hair:hairstyle,
+  update(head,legs,dt){
+   if(!base[0].visible)return wardrobe.update(head,legs,dt);
+   inverse.copy(spine.quaternion).invert();
+   for(let i=0;i<weights.length;i++){
+    if(!weights[i])continue;
+    point.fromBufferAttribute(rest,i);
+    anchored.copy(point).applyQuaternion(inverse);
+    point.lerp(anchored,weights[i]);
+    position.setXYZ(i,point.x,point.y,point.z);
+   }
+   position.needsUpdate=true;
+   torso.computeVertexNormals();
+  },
+  sleeve(arm,elbow,hand,short){
+   wardrobe.sleeve(arm,elbow,hand,short);
+   const s=Math.sign(arm.position.x);
+   base.push(shape(arm,skin,[[-80,25,26,0,5*s],[-61,27,28,0,5*s],
+    [-28,29,31,0,3*s],[2,32,34],[21,27,28,0,-5*s],[32,12,13,0,-10*s],[34,3,4,0,-12*s]]));
+  },
+  shorts(short,hip,knee,leg){
+   wardrobe.shorts(short,hip,knee,leg);
+   base.push(leg,shape(hip,skin,[[-131,36,38],[-111,37,39],[-80,41,44],
+    [-48,45,48],[-22,44,47],[-8,35,38]]));
+   sport.push(shape(hip,teal,[[-54,46,50],[-30,49,55],[-5,49,56],[16,42,49],[28,23,30]]));
+   const side=Math.sign(hip.position.x);
+   red.push(shape(hip,ruby,[[-32,47,52],[-12,49,55],[8,47,52],[23,36,40]],
+    (p,a,t)=>{p.y+=side*16*sin(a)*(1-t);}));
+  },
+  setOutfit(id){
+   wardrobe.setOutfit(id);
+   for(const part of base)part.visible=id==='underwear'||id==='ruby';
+   for(const part of sport)part.visible=id==='underwear';
+   for(const part of red)part.visible=id==='ruby';
+  }
+ };
 }
