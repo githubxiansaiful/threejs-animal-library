@@ -4,6 +4,7 @@ import { downloadStandalone } from './shared/download.js';
 import * as cow from './models/cow/index.js';
 import * as rooster from './models/rooster/index.js';
 import * as duck from './models/duck/index.js';
+import * as fish from './models/fish/index.js';
 import * as dog from './models/dog/index.js';
 import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
@@ -16,7 +17,7 @@ import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -394,6 +395,11 @@ batch(
 
 // ============================================
 const actionInfo={
+ swim:['≈','Swim'],
+ dart:['➜','Dart'],
+ rise:['↗','Rise'],
+ dive:['↘','Dive'],
+ feed:['◌','Feed'],
  idle:['◉','Idle'],
  walk:['♧','Walk'],
  run:['➜','Run'],
@@ -876,6 +882,8 @@ function pause(value){
   paused?'▶ Resume':'Ⅱ Pause';
 }
 
+const studioBackground=scene.background;
+let pond;
 function display(){
 
  if(!animal)return;
@@ -885,13 +893,13 @@ function display(){
   part.material.wireframe=$('wire').checked;
  }
 
- pasture.visible=$('env').checked;
+ const underwater=currentType==='fish'&&$('env').checked;
+ pasture.visible=$('env').checked&&!underwater;
 
  scene.fog=pasture.visible?fog:null;
 
- scene.background.set(
-  pasture.visible?0xc2dfef:0xe7ece5
- );
+ studioBackground.set(pasture.visible?0xc2dfef:0xe7ece5);
+ scene.background=underwater?(pond??=fish.pondBackground()):studioBackground;
 
  renderer.shadowMap.enabled=$('shadows').checked;
 
