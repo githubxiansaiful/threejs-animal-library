@@ -9,9 +9,10 @@ import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
 import * as male from './models/male/index.js';
 import * as child from './models/child/index.js';
+import * as girl from './models/girl/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -1068,7 +1069,7 @@ if(config().category==='Human Characters'){
 
  fill.intensity=.72;
 
- if(currentType==='child'){
+ if(currentType==='child'||currentType==='girl'){
   sun.intensity=1.35;
   hemisphere.intensity=1.85;
   fill.position.set(5,2,3);
@@ -1090,17 +1091,18 @@ if(config().category==='Human Characters'){
 }
 
 
-let selectedOutfit=$('outfit').dataset.initial || 'classic';
+const selectedOutfits=new Map();
 function showPlayerControls(model){
  $('wardrobe').hidden=!model.outfits;
  $('motionLibrary').hidden=!model.clips;
  if(!model.outfits)return;
  const outfit=$('outfit');
  outfit.replaceChildren(...model.outfits.map(item=>new Option(item.name,item.id)));
- outfit.value=selectedOutfit;
+ const selection=selectedOutfits.get(currentType) || $('outfit').dataset.initial;
+ outfit.value=model.outfits.some(item=>item.id===selection) ? selection : model.outfit;
  outfit.onchange=()=>{
-  selectedOutfit=outfit.value;
-  model.setOutfit(selectedOutfit);
+  selectedOutfits.set(currentType,outfit.value);
+  model.setOutfit(outfit.value);
   $('outfitDetail').textContent=model.outfits.find(item=>item.id===model.outfit).detail;
  };
  outfit.onchange();

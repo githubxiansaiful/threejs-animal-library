@@ -1,14 +1,14 @@
-import { T, V, sin, cos, PI, TAU, mix } from '../../shared/core.js';
+﻿import { T, V, sin, cos, PI, TAU, mix } from '../../shared/core.js';
 import { createMotion } from './motion.js';
 import { fabrics, playerOutfits } from './fabrics.js';
 
-export function create(quality = 'High') {
+export function create(quality = 'High', options = {}) {
  const detail = { High: 32, Medium: 20, Low: 12 }[quality] || 16;
  const parts = [], bones = [], legs = [], arms = [], eyes = [];
  const materials = new Map();
  const sphere = new T.SphereGeometry(1, detail, detail / 2);
  const root = new T.Group();
- root.name = 'human_child_12_01';
+ root.name = options.name ?? 'human_child_12_01';
 
  function joint(parent, name, x, y, z = 0) {
   const g = new T.Group();
@@ -130,7 +130,8 @@ export function create(quality = 'High') {
   part.material = materials.get(key);
  }
 
- const skin = 0xd18252, hair = 0x211a18, shirt = 0xffc05b, trim = 0xe88b21;
+ const skin = options.skin ?? 0xe0a06d, hair = options.hair ?? 0x211a18;
+ const shirt = options.shirt ?? 0xffc05b, trim = options.trim ?? 0xe88b21;
  const navy = 0x193651, cuff = 0x315471, leather = 0x904221;
  // Design units follow the reference silhouette. Face local +Z along viewer +X.
  const body = joint(root, 'Pelvis', 0, 0);
@@ -139,6 +140,7 @@ export function create(quality = 'High') {
  body.rotation.y = PI/2;
  const spine = joint(body, 'Chest', 0, 4);
  oval(body, navy, 0, -4, 0, 98, 52, 62);
+ const style = options.style?.({shape,oval,arc,printed,limb,body,spine,hair,shirt,trim,detail});
  const bell = x => Math.exp(-x*x);
  function drape(p,a) {
   const fold = (1.6*sin(9*a+p.y*.01)+1.2*sin(14*a))*bell((p.y-25)/93)
@@ -165,17 +167,17 @@ export function create(quality = 'High') {
    + 2*bell((side-26)/18)*bell((y-73)/6)
    + 3*bell(x/18)*bell((y-21)/9);
  }
- const face = shape(head,skin,[[-7,5,10,25],[-4,19,24,17],[2,30,33,15],
+ const face = shape(head,skin,style?.faceRows ?? [[-7,5,10,25],[-4,19,24,17],[2,30,33,15],
   [10,39,40,12],[19,47,46,9],[27,53,51,6],[34,57,55,4],[39,59,57,3],
   [45,61,59,1],[52,62,61,0],[59,63,62,-1],[66,64,63,-2],[74,64,64,-3],
   [85,64,64,-4],[104,62,62,-5],[125,51,53,-6],[140,28,32,-6],[146,3,5,-6]],
-  (p,a) => { if(cos(a)>0) p.z += features(p.x,p.y); },detail*3);
+  (p,a) => { if(cos(a)>0) p.z += features(p.x,p.y)*(style ? .8 : 1); },detail*3);
  const colors = [];
  const positions = face.geometry.attributes.position;
  for (let i=0; i<positions.count; i++) {
   const x = Math.abs(positions.getX(i)), y = positions.getY(i);
   const blush = bell((x-35)/17)*bell((y-41)/11)*Math.max(0,positions.getZ(i)/60);
-  const warmth = blush+.45*bell(x/9)*bell((y-38)/8);
+  const warmth = blush*(style ? 1.12 : 1)+.45*bell(x/9)*bell((y-38)/8);
   colors.push(1+.05*warmth,1-.28*warmth,1-.17*warmth);
  }
  face.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -188,8 +190,9 @@ export function create(quality = 'High') {
   oval(head,skin,63*s,43,7,3,5,3);
   oval(head,0x995032,5*s,35,66,2.2,.85,1);
   const eye = new T.Group();
-  eye.position.set(26*s,59,53.6);
+  eye.position.set(26*s,59,style ? 55 : 53.6);
   eye.rotation.y = s*.43;
+  if (style) eye.scale.set(1.07,1.14,1);
   head.add(eye);
   eyes.push(eye);
   oval(eye,0xfff5e9,0,0,0,13.5,6.5,3.8);
@@ -200,47 +203,55 @@ export function create(quality = 'High') {
   glint.castShadow = false;
   arc(eye,0x542d21,1.1,[[-14*s,0,0],[-9*s,4,2.4],[0,6,3],[9*s,5,2],[14*s,2,0]]);
   arc(eye,0xc37348,.85,[[-12*s,-2,1],[0,-6,2],[11*s,-3,1]]);
+  if (style) style.eye(eye,head,s);
   // Taper each brow toward the temple.
   shape(head,0x35231d,[[0,1,1],[5,2.4,1.6],[14,2.6,1.5],
    [23,1.9,1.2],[33,.15,.15]],p=>{
     const u=p.y/33;
-    p.set(s*(12+p.y),73-s*p.x+4.1*sin(PI*u),p.z+62-3*u-15*u*u);
+    if (style) p.x *= .7;
+    p.set(s*(12+p.y),73-s*p.x+(style ? 5.8 : 4.1)*sin(PI*u),p.z+62-3*u-15*u*u);
    });
 
  }
+ if (style) style.smile(head);
+ else {
  arc(head,0xbc6346,1.8,[[-15,23,55],[-6,22,58.5],[0,21.5,59],[6,22,58.5],[15,23,55]]);
  arc(head,0xdf8d68,2,[[-13,21,55],[-7,19,57],[0,18.5,57],[7,19,57],[13,21,55]]);
  arc(head,0x8f452f,.85,[[-17,24,55],[-8,21,59],[0,20.5,60],[8,21,59],[17,24,55]]);
- // Sweep the fringe to one side and follow the skull down to the nape.
- const cap = shape(head,hair,[[88,62,61,-4],[95,67,67,-4],[108,70,70,-3],
-  [123,67,67,-4],[136,59,60,-6],[147,44,48,-8],[155,23,28,-9],[158,3,4,-9]],
-  (p,a,t) => {
-   const front = cos(a), side = sin(a);
-   const sweep = a+.64*(1-t)**2;
-   const groove = .8*sin(28*sweep)+.45*sin(52*sweep);
-   const fringe = 8 + 7*side - 16*bell((side+.25)/.26) + 2*sin(12*sweep);
-   const edge = front>0 ? fringe-32*bell(front/.32) : -32+23*front;
-   const taper = Math.max(0,-front)*(1-t)**5;
-   p.z += 23*taper;
-   p.x *= 1-.18*taper;
-   p.y += edge*(1-t)**2 + side*3*sin(PI*t);
-   p.x += side*groove*sin(PI*t)+4*t;
-   p.z += front*groove*sin(PI*t);
-  },detail*4);
- cap.material.roughness = .53;
- for (let i=0; i<8; i++) {
-  const x = [-51,-43,-33,-24,-16,-7,5,18][i];
-  const tip = [88,90,91,79,81,86,91,95][i];
-  const depth = x => Math.sqrt(1-(x/72)**2);
-  shape(head,i%2 ? 0x241d1a : hair,[
-   [tip,.6,1,62*depth(x),x],[tip+7,6,5,62*depth(x+5),x+5],
-   [111,10,7,61*depth(x+15),x+15],[129,9,6,58*depth(x+21),x+21],
-   [143,4,4,39*depth(x+22),x+22]
-  ],(p,a,t)=>{
-   const ridge = sin(PI*t)*(.28*sin(11*a+2*t)+.16*sin(6*a-t));
-   p.x += sin(a)*ridge;
-   p.z += cos(a)*ridge;
-  });
+ }
+ if (style) style.hair(head);
+ else {
+  // Sweep the fringe to one side and follow the skull down to the nape.
+  const cap = shape(head,hair,[[88,62,61,-4],[95,67,67,-4],[108,70,70,-3],
+   [123,67,67,-4],[136,59,60,-6],[147,44,48,-8],[155,23,28,-9],[158,3,4,-9]],
+   (p,a,t) => {
+    const front = cos(a), side = sin(a);
+    const sweep = a+.64*(1-t)**2;
+    const groove = .8*sin(28*sweep)+.45*sin(52*sweep);
+    const fringe = 8 + 7*side - 16*bell((side+.25)/.26) + 2*sin(12*sweep);
+    const edge = front>0 ? fringe-32*bell(front/.32) : -32+23*front;
+    const taper = Math.max(0,-front)*(1-t)**5;
+    p.z += 23*taper;
+    p.x *= 1-.18*taper;
+    p.y += edge*(1-t)**2 + side*3*sin(PI*t);
+    p.x += side*groove*sin(PI*t)+4*t;
+    p.z += front*groove*sin(PI*t);
+   },detail*4);
+  cap.material.roughness = .53;
+  for (let i=0; i<8; i++) {
+   const x = [-51,-43,-33,-24,-16,-7,5,18][i];
+   const tip = [88,90,91,79,81,86,91,95][i];
+   const depth = x => Math.sqrt(1-(x/72)**2);
+   shape(head,i%2 ? 0x241d1a : hair,[
+    [tip,.6,1,62*depth(x),x],[tip+7,6,5,62*depth(x+5),x+5],
+    [111,10,7,61*depth(x+15),x+15],[129,9,6,58*depth(x+21),x+21],
+    [143,4,4,39*depth(x+22),x+22]
+   ],(p,a,t)=>{
+    const ridge = sin(PI*t)*(.28*sin(11*a+2*t)+.16*sin(6*a-t));
+    p.x += sin(a)*ridge;
+    p.z += cos(a)*ridge;
+   });
+  }
  }
 
  const casual = [hem], formal = [], sandals = [], shoes = [], shades = [], socks = [];
@@ -270,6 +281,7 @@ export function create(quality = 'High') {
    [-173,24,24,1,2*s],[-151,22,22],[-139,21,21,-1],[-126,22,22],
    [-96,25,26,0,4*s],[-60,27,28,0,5*s]],40);
   casual.push(...parts.slice(sleeveStart));
+  style?.sleeve(arm,elbow,hand,parts.slice(sleeveStart,sleeveStart+2));
   formal.push(limb(arm,elbow,[[-279,22,22],[-245,25,25],[-185,30,31],[-139,30,30],
    [-92,34,35],[-35,38,40],[10,39,40],[34,31,30,0,-6*s],[42,10,12,0,-8*s]],48,suit),
    shape(hand,0xf7f9fb,[[-3,20,20],[12,21,21]]));
@@ -294,6 +306,7 @@ export function create(quality = 'High') {
    [-342,31,33,-6,-2*s],[-306,31,34,-5,-2*s],[-266,28,30,-1],
    [-244,28,30,0],[-234,28,30,0],[-219,29,31,0],[-184,33,35],[-133,37,39],[-110,36,37]],55);
   casual.push(...parts.slice(shortsStart));
+  style?.shorts(parts.slice(shortsStart,shortsStart+2));
   formal.push(limb(hip,knee,[[-458,33,35],[-442,35,36],[-370,36,39],[-295,38,41],
    [-234,39,42],[-173,46,47],[-85,52,55],[-17,54,61],[16,35,36]],70,suit));
   const sandalStart = parts.length;
@@ -309,6 +322,7 @@ export function create(quality = 'High') {
    arc(foot,leather,6,[[-29,-37,z],[-24,h-8,z],[0,h,z],[24,h-8,z],[29,-37,z]]);
   }
   sandals.push(...parts.slice(sandalStart));
+  style?.shoe(foot,parts.slice(sandalStart));
   const sock = shape(knee,0xffffff,[[-231,24,25],[-193,23,26],[-175,25,27]]);
   printed(sock,'socks');
   socks.push(sock);
@@ -352,6 +366,7 @@ export function create(quality = 'High') {
    [sandals,id==='classic'],[shoes,id!=='classic'],[socks,lime]]) {
    for (const item of items) item.visible = visible;
   }
+  style?.setClassic(id==='classic');
   for (const bendLimb of bends) bendLimb();
  }
  setOutfit('classic');
@@ -373,6 +388,7 @@ export function create(quality = 'High') {
   if (!motion.sample(animation,dt,time)) proceduralPose(dt);
   motion.blend(dt);
   for (const bendLimb of bends) bendLimb();
+  style?.update(head,legs);
  }
  function proceduralPose(dt) {
   const {run,wave,point,look,nod,squat,bow} = weights;
@@ -438,6 +454,7 @@ export function create(quality = 'High') {
   getBounds() { return new T.Box3().setFromObject(root); },
   dispose() {
    motion.dispose();
+   style?.dispose();
    for (const map of textures.values()) map.dispose();
    root.removeFromParent();
    for (const geometry of new Set(parts.map(p=>p.geometry))) geometry.dispose();
