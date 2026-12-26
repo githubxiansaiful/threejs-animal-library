@@ -8,6 +8,7 @@ import * as fish from './models/fish/index.js';
 import * as tiger from './models/tiger/index.js';
 import * as elephant from './models/elephant/index.js';
 import * as giraffe from './models/giraffe/index.js';
+import * as crocodile from './models/crocodile/index.js';
 import * as dog from './models/dog/index.js';
 import * as persian from './models/persian/index.js';
 import * as deshi from './models/deshi/index.js';
@@ -20,7 +21,7 @@ import * as woman from './models/woman/index.js';
 import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father, man, woman, fish, tiger, elephant, giraffe, crocodile };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -398,6 +399,8 @@ batch(
 
 // ============================================
 const actionInfo={
+ bite:['⋁','Bite'],
+ bask:['☼','Bask'],
  trumpet:['♫','Trumpet'],
  stalk:['⤳','Stalk'],
  roar:['♫','Roar'],
@@ -531,6 +534,8 @@ function view(name='Free'){
 
  })[name]);
 
+}else if(currentType==='crocodile'&&(name==='Front'||name==='Rear')){
+ offset.normalize().multiplyScalar(4.95);
 }else if(cfg.category==='Human Characters'){
 
  offset.set(...({
@@ -899,7 +904,8 @@ function display(){
   part.material.wireframe=$('wire').checked;
  }
 
- const underwater=currentType==='fish'&&$('env').checked;
+ const underwater=$('env').checked&&(currentType==='fish'||
+  (currentType==='crocodile'&&animal.animation==='swim'));
  pasture.visible=$('env').checked&&!underwater;
 
  scene.fog=pasture.visible?fog:null;
@@ -1203,7 +1209,9 @@ function load(){
 
  pause(false);
 
- if(currentType==='giraffe'){
+ if(currentType==='crocodile'){
+  contact.scale.set(1.65,1.16,1);
+ }else if(currentType==='giraffe'){
   contact.scale.set(1.45,1.15,1);
  }else if(currentType==='elephant'){
   contact.scale.set(1.9,1.8,1);
@@ -1488,6 +1496,7 @@ if(water.visible){
 
  if(lastMode!==animal.animation){
 
+  if(currentType==='crocodile')display();
   lastMode=animal.animation;
   if(animal.clips && $('clip').value!==lastMode) $('clip').value='';
 

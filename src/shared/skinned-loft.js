@@ -12,7 +12,8 @@ export function skinnedLoft(q){
   joints.push(bone.slot,next.slot,0,0);weights.push(1-t,t,0,0);
  }
  // Cross sections [axis, centre, lateral offset, radius, half-width].
- function loft(vertical,rows,segments,tint,paint,binding,steps=1,shear=0){
+ // A power below one rounds out the corners of a flatter, boxy section.
+ function loft(vertical,rows,segments,tint,paint,binding,steps=1,shear=0,power=1){
   color.setHex(tint);
   const count=(rows.length-1)*steps;
   for(let i=0;i<=count;i++){
@@ -24,8 +25,14 @@ export function skinnedLoft(q){
    const bind=binding(axis);
    seams.push([p.length/3,p.length/3+segments]);
    for(let j=0;j<=segments;j++){
-    const u=j/segments, a=TAU*u, b=c+r*cos(a)+shear*w*sin(a), index=p.length/3;
-    vertex(vertical?b:axis,vertical?axis:b,z+w*sin(a),paint(2*Math.min(u,1-u),axis),...bind);
+    const u=j/segments, a=TAU*u, index=p.length/3;
+    let dx=cos(a),dz=sin(a);
+    if(power!==1){
+     dx=Math.sign(dx)*Math.pow(Math.abs(dx),power);
+     dz=Math.sign(dz)*Math.pow(Math.abs(dz),power);
+    }
+    const b=c+r*dx+shear*w*dz;
+    vertex(vertical?b:axis,vertical?axis:b,z+w*dz,paint(2*Math.min(u,1-u),axis),...bind);
     if(!i||!j)continue;
     const l=index-segments-2;
     if(vertical)indices.push(l,index,l+1,l,index-1,index);
