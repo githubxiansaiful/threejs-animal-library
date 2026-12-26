@@ -148,37 +148,40 @@ export function skirtMotion(mesh, spine, segments) {
     }
     // Rounded clearance around the knee and folded shin. Deep crouches
     // also bring a thigh close to the fabric above the hip crease.
-    for(let n=0;n<2;n++){
-     const knee=knees[n], shin=shins[n];
-     const hipX=legs[n].hip.position.x;
-     const vx=knee.x-hipX;
-     const u=clamp(((x-hipX)*vx+down*knee.y+forward*knee.z)/
-       (vx*vx+knee.y*knee.y+knee.z*knee.z));
-     if(u>.15){
-      const dx=x-hipX-u*vx, dy=down-u*knee.y, dz=forward-u*knee.z;
-      const distanceSq=dx*dx+dy*dy+dz*dz;
-      if(distanceSq<56*56){
-       const distance=Math.sqrt(distanceSq);
-       const radius=47-8*u;
-       const push=Math.max(0,radius+6-distance);
-       const amount=(push<12 ? push*push/24 : push-6)/Math.max(1,distance);
-       x+=dx*amount;
-       down+=dy*amount;
-       forward+=dz*amount;
+    const passes=seated>.6 ? 3 : 1;
+    for(let pass=0;pass<passes;pass++){
+     for(let n=0;n<2;n++){
+      const knee=knees[n], shin=shins[n];
+      const hipX=legs[n].hip.position.x;
+      const vx=knee.x-hipX;
+      const u=clamp(((x-hipX)*vx+down*knee.y+forward*knee.z)/
+        (vx*vx+knee.y*knee.y+knee.z*knee.z));
+      if(u>.15){
+       const dx=x-hipX-u*vx, dy=down-u*knee.y, dz=forward-u*knee.z;
+       const distanceSq=dx*dx+dy*dy+dz*dz;
+       if(distanceSq<56*56){
+        const distance=Math.sqrt(distanceSq);
+        const radius=47-8*u;
+        const push=Math.max(0,radius+6-distance);
+        const amount=(push<12 ? push*push/24 : push-6)/Math.max(1,distance);
+        x+=dx*amount;
+        down+=dy*amount;
+        forward+=dz*amount;
+       }
       }
-     }
-     if(fall>.25 || seated>0 || knee.y<100){
-      const dx=x-knee.x, dy=down-knee.y, dz=forward-knee.z;
-      const t=clamp((dx*shin.x+dy*shin.y+dz*shin.z)/shin.lengthSq());
-      const rx=dx-t*shin.x, ry=dy-t*shin.y, rz=dz-t*shin.z;
-      const distanceSq=rx*rx+ry*ry+rz*rz;
-      if(distanceSq<49*49){
-       const distance=Math.sqrt(distanceSq);
-       const push=49-distance;
-       const amount=(push<18 ? push*push/36 : push-9)/Math.max(1,distance);
-       x+=rx*amount;
-       down+=ry*amount;
-       forward+=rz*amount;
+      if(fall>.25 || seated>0 || knee.y<100){
+       const dx=x-knee.x, dy=down-knee.y, dz=forward-knee.z;
+       const t=clamp((dx*shin.x+dy*shin.y+dz*shin.z)/shin.lengthSq());
+       const rx=dx-t*shin.x, ry=dy-t*shin.y, rz=dz-t*shin.z;
+       const distanceSq=rx*rx+ry*ry+rz*rz;
+       if(distanceSq<49*49){
+        const distance=Math.sqrt(distanceSq);
+        const push=49-distance;
+        const amount=(push<18 ? push*push/36 : push-9)/Math.max(1,distance);
+        x+=rx*amount;
+        down+=ry*amount;
+        forward+=rz*amount;
+       }
       }
      }
     }

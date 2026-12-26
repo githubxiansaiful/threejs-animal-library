@@ -112,22 +112,22 @@ export function create(quality = 'High', options = {}) {
  }
 
  // Split only the printed fabric triangles so the seam can wrap behind the wearer.
- function printed(part,key,openRings=0) {
+ function printed(part,key,segments=0) {
   const original = part.geometry;
   // Moving garments keep shared vertices, with one duplicate at the UV seam.
-  if (openRings) {
-   const count = original.attributes.position.count - 2*openRings;
+  if (segments) {
+   const count = original.attributes.position.count - 2*segments;
    const positions = [], indices = [], uv = [];
    original.computeBoundingBox();
    const {min,max} = original.boundingBox;
-   for (let i=0;i<count;i+=openRings) {
-    for (let j=0;j<=openRings;j++) {
-     const k=i+(j+openRings/2)%openRings;
+   for (let i=0;i<count;i+=segments) {
+    for (let j=0;j<=segments;j++) {
+     const k=i+(j+segments/2)%segments;
      const p=original.attributes.position;
      positions.push(p.getX(k),p.getY(k),p.getZ(k));
-     uv.push(j/openRings,(p.getY(k)-min.y)/(max.y-min.y));
+     uv.push(j/segments,(p.getY(k)-min.y)/(max.y-min.y));
      if(i && j){
-      const b=positions.length/3-1, a=b-openRings-1;
+      const b=positions.length/3-1, a=b-segments-1;
       indices.push(a-1,a,b-1,b-1,a,b);
      }
     }
@@ -397,6 +397,7 @@ export function create(quality = 'High', options = {}) {
   }
   style?.setClassic(id==='classic');
   for (const bendLimb of bends) bendLimb();
+  style?.update(head,legs,0);
  }
  setOutfit('classic');
  const motion = createMotion({body,spine,head,arms,legs,scale});
