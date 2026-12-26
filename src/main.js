@@ -11,9 +11,10 @@ import * as male from './models/male/index.js';
 import * as child from './models/child/index.js';
 import * as girl from './models/girl/index.js';
 import * as mother from './models/mother/index.js';
+import * as father from './models/father/index.js';
 import { Behaviour } from './models/cow/model.js';
 
-const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother };
+const models = { cow, rooster, duck, dog, persian, deshi, male, child, girl, mother, father };
 const library = Object.fromEntries(Object.entries(models).map(([key, model]) => [key, model.metadata]));
 let originalCowBehaviour = null;
 
@@ -1070,7 +1071,7 @@ if(config().category==='Human Characters'){
 
  fill.intensity=.72;
 
- if(currentType==='child'||currentType==='girl'||currentType==='mother'){
+ if(models[currentType].metadata.category==='Human Characters' && currentType!=='male'){
   sun.intensity=1.35;
   hemisphere.intensity=1.85;
   fill.position.set(5,2,3);
