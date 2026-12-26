@@ -43,10 +43,10 @@ export function create(quality = 'High', options = {}) {
  }
 
  // Interpolate elliptical cross sections [height, width radius, depth radius, z, x].
- function shape(parent, color, rows, sculpt, segments = detail) {
+ function shape(parent, color, rows, sculpt, segments = detail, verticalSteps = Math.ceil(segments/10)) {
   const detail = segments;
   const vertices = [], faces = [];
-  const steps = (rows.length - 1) * Math.ceil(detail / 10);
+  const steps = (rows.length - 1) * verticalSteps;
   for (let i = 0; i <= steps; i++) {
    const u = i / steps * (rows.length - 1);
    const k = Math.min(Math.floor(u), rows.length - 2);
@@ -112,10 +112,40 @@ export function create(quality = 'High', options = {}) {
  }
 
  // Split only the printed fabric triangles so the seam can wrap behind the wearer.
- function printed(part,key) {
+ function printed(part,key,openRings=0) {
   const original = part.geometry;
-  const geometry = part.geometry = original.toNonIndexed();
+  // Moving garments keep shared vertices, with one duplicate at the UV seam.
+  if (openRings) {
+   const count = original.attributes.position.count - 2*openRings;
+   const positions = [], indices = [], uv = [];
+   original.computeBoundingBox();
+   const {min,max} = original.boundingBox;
+   for (let i=0;i<count;i+=openRings) {
+    for (let j=0;j<=openRings;j++) {
+     const k=i+(j+openRings/2)%openRings;
+     const p=original.attributes.position;
+     positions.push(p.getX(k),p.getY(k),p.getZ(k));
+     uv.push(j/openRings,(p.getY(k)-min.y)/(max.y-min.y));
+     if(i && j){
+      const b=positions.length/3-1, a=b-openRings-1;
+      indices.push(a-1,a,b-1,b-1,a,b);
+     }
+    }
+   }
+   const geometry=part.geometry=new T.BufferGeometry();
+   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   geometry.setIndex(indices);
+   geometry.computeVertexNormals();
+  } else {
+   printTriangles(part,original);
+  }
   original.dispose();
+  if (!materials.has(key)) materials.set(key,part.material.clone());
+  part.material = materials.get(key);
+ }
+ function printTriangles(part,original) {
+  const geometry = part.geometry = original.toNonIndexed();
   geometry.computeBoundingBox();
   const {min,max} = geometry.boundingBox;
   const p = geometry.attributes.position;
@@ -126,8 +156,6 @@ export function create(quality = 'High', options = {}) {
    u.forEach((x,j)=>uv.push(wraps && x<.5 ? x+1 : x,(p.getY(i+j)-min.y)/(max.y-min.y)));
   }
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  if (!materials.has(key)) materials.set(key,part.material.clone());
-  part.material = materials.get(key);
  }
 
  const skin = options.skin ?? 0xe0a06d, hair = options.hair ?? 0x211a18;
@@ -153,6 +181,7 @@ export function create(quality = 'High', options = {}) {
   [132,94,64],[192,99,67],[236,105,65],[264,98,57],[278,80,50],[289,45,40],[291,34,34]],drape);
  printed(top,'top');
  const hem = shape(spine, trim, [[9,103,67],[12,104,68],[15,103,68]],drape);
+ style?.shirtLayers(top,hem);
  shape(spine, trim, [[287,48,44],[295,43,40],[300,32,33]]);
  shape(spine, skin, [[290,39,36],[303,33,32],[320,31,31],[356,36,37]]);
  const head = joint(spine, 'Head', 0, 331);
@@ -388,7 +417,7 @@ export function create(quality = 'High', options = {}) {
   if (!motion.sample(animation,dt,time)) proceduralPose(dt);
   motion.blend(dt);
   for (const bendLimb of bends) bendLimb();
-  style?.update(head,legs);
+  style?.update(head,legs,dt);
  }
  function proceduralPose(dt) {
   const {run,wave,point,look,nod,squat,bow} = weights;

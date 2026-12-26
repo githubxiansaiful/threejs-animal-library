@@ -1,4 +1,5 @@
 import { T, sin, cos, PI, makeCanvas } from '../../shared/core.js';
+import { skirtMotion } from '../../shared/skirt-motion.js';
 
 export function styleGirl({shape,oval,arc,printed,limb,body,spine,hair,shirt,trim,detail}) {
  const faceRows = [
@@ -73,8 +74,8 @@ export function styleGirl({shape,oval,arc,printed,limb,body,spine,hair,shirt,tri
    ctx.fill();
   }
  });
- function dotted(part, repeat=1) {
-  printed(part,'pinafore'+repeat);
+ function dotted(part, repeat=1, segments=0) {
+  printed(part,'pinafore'+repeat,segments);
   if (!part.material.map) {
    const map=repeat===1 ? dots : dots.clone();
    map.wrapT=T.RepeatWrapping;
@@ -90,8 +91,10 @@ export function styleGirl({shape,oval,arc,printed,limb,body,spine,hair,shirt,tri
    p.x*=1+fold;
    p.z*=1+fold;
    p.y+=5*cos(8*a)*(1-t)**3;
-  },detail*3);
- dotted(skirt);
+  },detail*3,Math.ceil(detail/10));
+ dotted(skirt,1,detail*3);
+ skirt.material.side=T.DoubleSide;
+ const deform=skirtMotion(skirt,spine,detail*3);
  dotted(shape(spine,0x172d50,[[83,106,77],[107,105,75],[146,104,74],
   [166,105,74],[177,99,73],[183,81,69]]),.35);
  for(const s of [-1,1]){
@@ -121,15 +124,25 @@ export function styleGirl({shape,oval,arc,printed,limb,body,spine,hair,shirt,tri
    shape(foot,0xfffaf6,[[-44,35,73,24],[-31,35,72,24],[-19,32,65,20],[-14,30,58,22]]),
    arc(foot,0xfffaf6,5,[[-30,-28,30],[-21,-6,30],[0,1,30],[21,-6,30],[30,-28,30]]));
  }
+ let shirtGeometry, shirtStart, shirtEnd;
+ function shirtLayers(top,hem){
+  hidden.push(hem);
+  shirtGeometry=top.geometry;
+  const p=shirtGeometry.attributes.position;
+  // The shirt loft is ordered bottom to top. End it inside the bib.
+  shirtStart=0;
+  while(shirtStart<p.count && p.getY(shirtStart)<112) shirtStart+=3;
+  shirtEnd=p.count-6*(detail-2);
+ }
  function setClassic(active){
+  shirtGeometry.setDrawRange(active ? shirtStart : 0,active ? shirtEnd-shirtStart : Infinity);
   for(const part of dress) part.visible=active;
   if(active) for(const part of hidden) part.visible=false;
  }
- function update(head,legs){
+ function update(head,legs,dt){
   back.rotation.y=head.rotation.y*.15;
-  const swing=(legs[0].hip.rotation.x+legs[1].hip.rotation.x)*.5;
-  skirt.rotation.x=swing*.55;
+  deform(legs,dt);
  }
  return {faceRows,eye,smile,hair:hairstyle,sleeve,shoe,shorts:parts=>hidden.push(...parts),
-  setClassic,update,dispose:()=>new Set(dress.map(part=>part.material.map)).forEach(map=>map?.dispose())};
+  shirtLayers,setClassic,update,dispose:()=>new Set(dress.map(part=>part.material.map)).forEach(map=>map?.dispose())};
 }
