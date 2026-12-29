@@ -1,34 +1,63 @@
-# Sungsang Para — 3D Asset Library
+﻿# threejs-3D-models
 
-A browser-based collection of procedural, animated Three.js animals and characters. The models use JavaScript geometry, materials, and animation; no GLTF or FBX files are required.
+Sungsang Para is a browser-based Three.js library with 20 models. Explore animated animals and human characters, or watch a driver climb into Chander Gari, a hill transport vehicle inspired by Bandarban, Bangladesh.
+
+[![Chander Gari viewed from the front right](vehicles/chander-gari/screenshots/front-three-quarter.png)](vehicles/chander-gari/README.md)
 
 ## Run locally
 
-Serve this directory over HTTP and open `index.html`. For example, use VS Code Live Server (configured for port 5501) or run `python -m http.server 5501`. The app loads Three.js 0.170.0 from jsDelivr, so the preview needs an internet connection.
+From the `threejs-3D-models` folder, start a local HTTP server with Python 3.
 
-## Child character preview
+```sh
+python -m http.server 5501 --bind 127.0.0.1
+```
 
-Open `index.html#child` on the local server. The Wardrobe selector uses the game's four player outfit IDs. Call `setOutfit(id)` on the character to change clothes during an animation. The selected outfit stays on when switching quality.
+Open the [model viewer](http://127.0.0.1:5501/) or the [Chander Gari studio](http://127.0.0.1:5501/vehicles/chander-gari/). VS Code Live Server also works and uses port 5501 by default in this project.
 
-The child loads [Quaternius Universal Animation Library Standard](assets/animations/quaternius/License.txt) from the local GLB. Idle, Walk and Run use the retargeted clips when loaded. The library selector previews all 43 source clips in place, including the reference pose. The simplified rig tracks the head, torso and limbs. Finger animation, props and gameplay interactions are outside this viewer. Downloaded HTML embeds the animation file and styles and still loads Three.js from the CDN.
+The pages load JavaScript modules over HTTP and fetch Three.js 0.170.0 and its addons from jsDelivr. You need an internet connection for the CDN. No build step or npm install is required.
 
-## Project layout
+## Explore the models
 
-- `index.html` — the single page and controls.
-- `src/styles.css` — page layout and visual styles.
-- `src/main.js` — scene, animation loop, camera, and UI wiring.
-- `src/shared/core.js` — Three.js and math helpers.
-- `src/shared/animal-factory.js` — geometry and animation code shared by the rooster, duck, dog, and two cats.
-- `src/shared/download.js` — creates the single-file HTML download.
-- `src/models/<name>/index.js` — each model's metadata and exported `create(quality)` entry point.
-- `src/models/<name>/model.js` — each model's builder or shared-factory adapter. Cow and male have dedicated builders.
+Use **Select Model** to switch between entries. Drag to orbit, scroll to zoom and right-drag to pan. Choose an animation or enable **Auto Behaviour** to cycle through actions. Adjust the speed, pause playback or switch between High, Medium and Low quality. The viewer displays FPS, triangles and draw calls.
 
-## Add a model
+To open a specific model, append its registry key to the viewer URL, such as [#tiger](http://127.0.0.1:5501/#tiger). The viewer reads the key when the page loads.
 
-1. Create `src/models/tiger/index.js` and `src/models/tiger/model.js`.
-2. Export `metadata` with `name`, `id`, `icon`, `category`, `background`, `center`, `distance`, `actions`, and `auto`. Export a `create(quality)` function that returns the same model API as the existing builders (`root`, `parts`, `bones`, `legs`, `setAnimation`, `update`, `dispose`, `animation`, and `velocity`).
-3. Import the folder in `src/main.js` and add it to the `models` object. The selector is generated automatically from that registry.
+| Category | Models |
+| --- | --- |
+| Farm Animals | Dairy Cow, Zebu Bull, Deshi Rooster, Mallard Duck |
+| Domestic Animals | Deshi Village Dog, Persian Cat, Deshi Cat |
+| Wild Animals | Royal Bengal Tiger, Asian Elephant, Giraffe, Saltwater Crocodile |
+| Freshwater Fish | Rohu (Rui) |
+| Human Characters | Male Character, Boy and Girl (12), Mother (33), Father (38), Man (25), Woman (23) |
+| Vehicles | Chander Gari |
 
-The existing rooster, duck, dog, and cat entries use the shared factory because their geometry code is intertwined. A new model can use its own `model.js` without changing that factory.
+### Boy character and wardrobe
 
-See [guide.md](guide.md) for a full example and instructions for copying one model into another Three.js project.
+Open the [boy character](http://127.0.0.1:5501/#child) and use **Wardrobe** to change clothes during playback. The viewer remembers the outfit when you switch quality. In code, call `setOutfit(id)` with `classic`, `bunny-tee`, `navy-suit` or `elephant-shirt`.
+
+Idle, Walk and Run use retargeted clips once the animation library loads. The **Quaternius animation library** selector lets you preview all 43 clips in place, including the reference pose. The rig follows the head, torso and limbs.
+
+### Chander Gari
+
+Open [Chander Gari in the viewer](http://127.0.0.1:5501/#chanderGari) or use the [vehicle studio](http://127.0.0.1:5501/vehicles/chander-gari/) to change paint colors and inspect the cabin. Press **F** or select **Enter vehicle** to start boarding. Once the door closes, press **F** again to exit.
+
+See the [vehicle guide](vehicles/chander-gari/README.md) for camera presets, screenshots and a standalone factory example.
+
+## Download the viewer
+
+Click **Download complete HTML** beside the model name to save `Sungsang-Para.html`. The file embeds the local JavaScript, styles and animation GLB. It opens with the selected model and outfit and still loads Three.js from jsDelivr.
+
+## Add or reuse a model
+
+The models use procedural geometry and materials. Each character or animal has a folder under [src/models](src/models/), with shared helpers in [src/shared](src/shared/).
+
+1. Create a folder such as `src/models/goat/`. Implement `create(quality)` in `model.js` using an existing model as a reference.
+2. Export `metadata` and re-export `create` from `index.js`. The metadata defines the display name, category, camera framing and animation choices.
+3. Import the module in [src/main.js](src/main.js) and add it to the `models` registry. The viewer builds the selector from that registry.
+4. Reload the viewer with `#goat` and check the camera, animations and quality settings.
+
+The [model guide](guide.md) includes a starter implementation and instructions for copying a model into another Three.js project.
+
+## Animation credits
+
+The boy and Chander Gari driver use the **Universal Animation Library Standard** by Quaternius. The repository includes [UAL1_Standard.glb](assets/animations/quaternius/UAL1_Standard.glb) and its [CC0 1.0 license](assets/animations/quaternius/License.txt).
