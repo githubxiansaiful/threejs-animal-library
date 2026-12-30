@@ -17,6 +17,14 @@ async function check() {
   });
   await page.goto(new URL('#cow', base).href);
   await page.waitForSelector('#play');
+  await page.focus('[aria-controls=settings]');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'Moss');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'Gloss');
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#settings').isHidden());
   await page.click('[aria-controls=assets]');
   await page.fill('#search','tiger');
   await page.click('#tree button:visible');
@@ -28,6 +36,7 @@ async function check() {
   await page.waitForSelector('#play');
   assert.equal(await page.inputValue('#model'),'tiger');
   assert.equal(await page.inputValue('#quality'),'Medium');
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'Gloss');
   assert(await page.isChecked('#wire'));
   await page.goto(new URL('#child',base).href);
   await page.waitForSelector('#play');

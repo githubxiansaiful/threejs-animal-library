@@ -23,7 +23,7 @@ Open **Assets** to search by name or category and expand folders. Use a registry
 - Drag to orbit, scroll or pinch to zoom and right-drag or use two fingers to pan. **Camera** includes presets, Fit Model and auto rotation.
 - Use the playback dock to restart or pause. Click the action or speed to open **Animation**. Automatic playback cycles through supported actions. Characters with a clip library can play a selected clip once or on repeat.
 - **Display** controls quality, wireframe, skeleton and shadows. **Environment** adjusts lighting and switches between the studio grid and model scenery. **Performance** shows renderer statistics.
-- **Settings** changes the interface theme, toolbar density and viewport shortcuts. The corner button enters presentation mode. Press Escape or use the corner button again to restore the interface.
+- **Settings** offers Gallery, Graphite, Moss and Gloss. Select a swatch to preview the theme immediately. Downloads open in the selected theme. You can also change toolbar density and viewport shortcuts. The corner button enters presentation mode. Press Escape or use the corner button again to restore the interface.
 - On small screens, open **More tools** (three dots) for additional menus. The browser remembers the selected model, expanded folders, graphics and interface preferences when local storage is available.
 
 | Category | Models |

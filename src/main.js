@@ -878,9 +878,27 @@ function pause(value){
 }
 
 const studioBackground=scene.background;
+// Lazily create each studio surface once, including for PNG captures.
+function createBackdrop(center,middle,edge){
+ return makeCanvas(768,768,(ctx,w,h)=>{
+ const glow=ctx.createRadialGradient(w*.5,h*.46,0,w*.5,h*.46,w*.72);
+ glow.addColorStop(0,center);
+ glow.addColorStop(.55,middle);
+ glow.addColorStop(1,edge);
+ ctx.fillStyle=glow;
+ ctx.fillRect(0,0,w,h);
+ });
+}
+const backgrounds={
+ Light:['#fffef9','#f5f3ef','#eae7df'],
+ Dark:['#54555a','#333438','#212124'],
+ Moss:['#59716a','#27443f','#10211f'],
+ Gloss:['#999bc9','#52567e','#1b1d37']
+};
+const backdrops=new Map();
 const grid=new T.GridHelper(60,120,0x8996ab,0x8996ab);
 grid.material.transparent=true;
-grid.material.opacity=.18;
+grid.material.opacity=.135;
 grid.material.depthWrite=false;
 // Fade the grid before its outer edge, including when following a moving model.
 grid.material.onBeforeCompile=shader=>{
@@ -919,7 +937,14 @@ function display(){
  floor.visible=studioMode&&$('shadows').checked;
  for(const id of ['background','grid'])$(id).parentElement.hidden=!studioMode;
  studioBackground.set(pasture.visible?0xc2dfef:$('background').value);
+ const defaultStudio=studioMode&&$('background').value===$('background').defaultValue;
+ document.body.classList.toggle('custom-scene',!defaultStudio);
  scene.background=underwater?(pond??=fish.pondBackground()):studioBackground;
+ if(defaultStudio){
+  const theme=document.body.dataset.theme;
+  if(!backdrops.has(theme))backdrops.set(theme,createBackdrop(...backgrounds[theme]));
+  scene.background=backdrops.get(theme);
+ }
 
  renderer.shadowMap.enabled=$('shadows').checked;
 
@@ -1309,6 +1334,7 @@ $('auto').onchange=()=>{
 };
 
 for(const id of ['wire','env','shadows','grid','background'])$(id).oninput=display;
+$('themes').onchange=display;
 $('light').oninput=()=>{
  applyAnimalLighting();
  for(const lamp of [sun,hemisphere,fill])lamp.intensity*=Number($('light').value);

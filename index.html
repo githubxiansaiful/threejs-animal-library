@@ -38,7 +38,7 @@
  <section id="assets" hidden>
   <h2>Assets <small id="count"></small></h2>
   <select id="model" hidden></select>
-  <input type="search" id="search" placeholder="Search models or categories" aria-label="Search models or categories">
+  <div class="search" data-icon="search"><input type="search" id="search" placeholder="Search models or categories" aria-label="Search models or categories"></div>
   <div id="tree"></div>
  </section>
  <section id="playback" hidden>
@@ -90,7 +90,13 @@
  </section>
  <section id="settings" hidden>
   <h2>Settings</h2>
-  <label>Theme<select id="theme"><option>Dark</option><option>Light</option></select></label>
+  <fieldset id="themes">
+   <legend>Theme</legend>
+   <label><input type="radio" name="theme" value="Light"><span>Gallery</span></label>
+   <label><input type="radio" name="theme" value="Dark" checked><span>Graphite</span></label>
+   <label><input type="radio" name="theme" value="Moss"><span>Moss</span></label>
+   <label><input type="radio" name="theme" value="Gloss"><span>Gloss</span></label>
+  </fieldset>
   <label>Compact toolbar<input id="compact" type="checkbox"></label>
   <label>Viewport shortcuts<input id="shortcuts" type="checkbox" checked></label>
   <button id="present">Presentation mode</button>
@@ -115,10 +121,14 @@
  </div>
 </div>
 <footer>
- <span data-icon="cube" id="assetName"></span><span id="category"></span>
- <span id="mode" data-icon="play"></span>
- <span id="preset" data-icon="display"></span>
- <span id="stats">— FPS</span>
+ <button id="identity" data-icon="cube" title="Browse assets">
+  <span id="assetName"></span><span id="category"></span>
+ </button>
+ <div class="readout">
+  <span id="mode" data-icon="play"></span>
+  <span id="preset"></span>
+  <span id="stats">— FPS</span>
+ </div>
 </footer>
 
 <script>

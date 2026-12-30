@@ -1,14 +1,16 @@
 import { $ } from './shared/core.js';
 
 const paths={
- assets:'M2 6V4h8l3 3h9v13H2Z M2 10h20',
- playback:'M4 3h16v18H4z M10 8l6 4-6 4Z',
- camera:'M3 6h12v12H3z M15 10l6-3v10l-6-3',
- display:'M2 4h20v13H2Z M8 21h8 M12 17v4',
+ close:'M6 6l12 12M18 6 6 18',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
+ assets:'M2 7a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M2 10h20',
+ playback:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0 M10 8l6 4-6 4Z',
+ camera:'M5 6h8q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V8q0-2 2-2Z M15 10l6-3v10l-6-3',
+ display:'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Z M8 21h8 M12 17v4',
  environment:'M2 20l7-12 5 8 3-5 5 9Z M16 6a2 2 0 1 1 0 .01',
  metrics:'M4 19v-6 M10 19V5 M16 19V9 M22 19V3',
  export:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
- settings:'M3 7h4m4 0h10M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z',
+ settings:'M3 7h3m5 0h10M3 17h10m5 0h3 M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
  wardrobe:'M8 3Q12 9 16 3l6 4-3 5-2-1v10H7V11l-2 1-3-5z',
  vehicle:'M4 10l2-6h12l2 6 M3 10h18v8H3z M6 14h2m8 0h2M5 18v2m14-2v2',
  more:'M4 12h1m6 0h1m6 0h1',
@@ -41,12 +43,24 @@ export function studio(groups){
   node.insertAdjacentHTML('afterbegin',icon(node.dataset.icon));
   if(node.title)node.setAttribute('aria-label',node.title);
  }
+ const themes=$('themes');
+ const preferred=themes.dataset.initial||saved('theme');
+ const restored=Array.from(themes.querySelectorAll('input')).find(choice=>choice.value===preferred);
+ if(restored)restored.checked=true;
+ function applyTheme(){
+  document.body.dataset.theme=themes.querySelector(':checked').value;
+  document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--glass').trim();
+ }
+ themes.addEventListener('change',()=>{
+  applyTheme();
+  save('theme',document.body.dataset.theme);
+ });
+ applyTheme();
  function preferences(){
   document.body.classList.toggle('compact',$('compact').checked);
-  document.body.classList.toggle('light',$('theme').value==='Light');
   $('quick').hidden=!$('shortcuts').checked;
  }
- for(const id of ['quality','shadows','wire','bones','env','grid','background','light','theme','compact','shortcuts']){
+ for(const id of ['quality','shadows','wire','bones','env','grid','background','light','compact','shortcuts']){
   const el=$(id), value=saved(id), toggle=el.type==='checkbox';
   if(value!==null){
    if(toggle)el.checked=value==='true';
@@ -59,7 +73,7 @@ export function studio(groups){
  }
  preferences();
 
- let open;
+ let open,opener;
  const buttons={};
  function close(){
   if(!open)return;
@@ -72,10 +86,15 @@ export function studio(groups){
   close();
   if(same)return;
   open=id;
+  opener=anchor.closest('#extra')?buttons.more:anchor;
   buttons[id].setAttribute('aria-expanded','true');
   const panel=$(id);
   panel.hidden=false;
-  panel.style.left=Math.max(8,Math.min(anchor.getBoundingClientRect().left,innerWidth-panel.offsetWidth-8))+'px';
+  const edge=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--edge'));
+  const left=anchor.getBoundingClientRect().left;
+  const position=id==='assets'?edge:left;
+  panel.style.left=Math.max(edge,Math.min(position,innerWidth-panel.offsetWidth-edge))+'px';
+  panel.classList.toggle('from-dock',anchor===$('dock'));
   if(id==='assets'){
    $('search').value='';
    filter();
@@ -85,13 +104,32 @@ export function studio(groups){
  const mobile=matchMedia('(max-width:760px)');
  for(const panel of document.querySelectorAll('section')){
   const id=panel.id, name=panel.querySelector('h2').firstChild.textContent.trim();
+  const heading=panel.querySelector('h2');
+  heading.insertAdjacentHTML('afterbegin',icon(id));
+  const dismiss=document.createElement('button');
+  dismiss.className='dismiss';
+  dismiss.title='Close '+name;
+  dismiss.setAttribute('aria-label',dismiss.title);
+  dismiss.innerHTML=icon('close');
+  dismiss.onclick=()=>{
+   close();
+   opener.focus();
+  };
+  heading.append(dismiss);
   const button=buttons[id]=document.createElement('button');
   button.title=name;
   button.setAttribute('aria-label',name);
   button.setAttribute('aria-controls',id);
   button.setAttribute('aria-expanded','false');
   button.innerHTML=icon(id)+'<span>'+name+'</span>';
-  button.onclick=()=>show(id);
+  button.onclick=e=>{
+   show(id);
+   if(open===id&&e.detail===0){
+    const first=Array.from(panel.querySelectorAll('input,select,summary,button:not(.dismiss)'))
+     .find(el=>el.getClientRects().length&&!el.disabled&&(el.type!=='radio'||el.checked));
+    (first||dismiss).focus();
+   }
+  };
  }
  function layout(){
   close();
@@ -111,7 +149,7 @@ export function studio(groups){
  });
  $('inspect').addEventListener('click',close);
  document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('section,#tools button,#motion,#rate,#angle'))close();
+  if(!e.target.closest('section,#tools button,#motion,#rate,#angle,#identity'))close();
  });
  function clean(on){
   close();
@@ -123,12 +161,16 @@ export function studio(groups){
  $('present').onclick=()=>clean(true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-   if(open)buttons[open].focus();
+   if(open)opener.focus();
    clean(false);
   }
  });
  $('angle').onclick=()=>show('camera',$('angle'));
- $('motion').onclick=$('rate').onclick=()=>show('playback',$('dock'));
+ $('identity').onclick=()=>show('assets',$('identity'));
+ $('motion').onclick=$('rate').onclick=e=>{
+  show('playback',$('dock'));
+  opener=e.currentTarget;
+ };
  $('restart').onclick=()=>$('reset').click();
  $('play').onclick=()=>$('pause').click();
  $('turn').onclick=()=>$('rotate').click();
@@ -185,8 +227,7 @@ export function studio(groups){
   remember();
   folders.get(cfg.category).open=true;
   for(const [id,item] of items)item.classList.toggle('active',id===key);
-  $('assetName').innerHTML=icon('cube');
-  $('assetName').append(cfg.name);
+  $('assetName').textContent=cfg.name;
   $('category').textContent=cfg.category;
   $('preset').innerHTML=icon('display')+$('quality').value;
   buttons.wardrobe.hidden=!model.outfits;

@@ -46,6 +46,7 @@ export async function downloadStandalone() {
  try {
   const page = shell.cloneNode(true);
   page.querySelector('#model').dataset.initial = document.getElementById('model').value;
+  page.querySelector('#themes').dataset.initial = document.body.dataset.theme;
   page.querySelector('#outfit').dataset.initial = document.getElementById('outfit').value;
   const script = page.querySelector('script[type="module"][src]');
   if (script) {
