@@ -21,9 +21,9 @@ The pages load JavaScript modules over HTTP and fetch Three.js 0.170.0 and its a
 Open **Assets** to search by name or category and expand folders. Use a registry key such as [#tiger](http://127.0.0.1:5501/#tiger) to link to a model. A valid hash takes priority over the model embedded in a download and the last selection saved in this browser.
 
 - Drag to orbit, scroll or pinch to zoom and right-drag or use two fingers to pan. **Camera** includes presets, Fit Model and auto rotation.
-- Use the playback dock to restart or pause. Click the action or speed to open **Animation**. Automatic playback cycles through supported actions. Characters with a clip library can play a selected clip once or on repeat.
+- Open **Animation** to choose an action, adjust speed, pause or restart playback. Automatic playback cycles through supported actions. Characters with a clip library can play a selected clip once or on repeat.
 - **Display** controls quality, wireframe, skeleton and shadows. **Environment** adjusts lighting and switches between the studio grid and model scenery. **Performance** shows renderer statistics.
-- **Settings** offers Gallery, Graphite, Moss and Gloss. Select a swatch to preview the theme immediately. Downloads open in the selected theme. You can also change toolbar density and viewport shortcuts. The corner button enters presentation mode. Press Escape or use the corner button again to restore the interface.
+- **Settings** offers Gallery, Graphite, Moss and Gloss. Select a swatch to preview the theme immediately. Downloads open in the selected theme. You can also change toolbar density. The corner button enters presentation mode. Press Escape or use the corner button again to restore the interface.
 - On small screens, open **More tools** (three dots) for additional menus. The browser remembers the selected model, expanded folders, graphics and interface preferences when local storage is available.
 
 | Category | Models |
@@ -43,7 +43,7 @@ Idle, Walk and Run use retargeted clips once the animation library loads. The **
 
 ### Chander Gari
 
-Open [Chander Gari in the viewer](http://127.0.0.1:5501/#chanderGari) and open **Vehicle** for paint and door controls, or use the [vehicle studio](http://127.0.0.1:5501/vehicles/chander-gari/) to change paint colors and inspect the cabin. Press **F** or select **Enter vehicle** to start boarding. Once the door closes, press **F** again to exit.
+Open [Chander Gari in the viewer](http://127.0.0.1:5501/#chanderGari) and open **Vehicle** for paint, doors and boarding, or use the [vehicle studio](http://127.0.0.1:5501/vehicles/chander-gari/) to change paint colors and inspect the cabin. Choose a cabin view in **Camera**. Press **F** or select **Enter vehicle** to start boarding. Once the door closes, press **F** again to exit.
 
 See the [vehicle guide](vehicles/chander-gari/README.md) for camera presets, screenshots and a standalone factory example.
 

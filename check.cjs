@@ -16,7 +16,7 @@ async function check() {
    if (message.type() === 'error') errors.push(message.text().slice(0,250));
   });
   await page.goto(new URL('#cow', base).href);
-  await page.waitForSelector('#play');
+  await page.waitForSelector('[aria-controls=assets]');
   await page.focus('[aria-controls=settings]');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowRight');
@@ -33,16 +33,25 @@ async function check() {
   await page.selectOption('#quality','Medium');
   await page.click('#wire');
   await page.goto(new URL('index.html',base).href);
-  await page.waitForSelector('#play');
+  await page.waitForSelector('[aria-controls=assets]');
   assert.equal(await page.inputValue('#model'),'tiger');
   assert.equal(await page.inputValue('#quality'),'Medium');
   assert.equal(await page.locator('body').getAttribute('data-theme'),'Gloss');
   assert(await page.isChecked('#wire'));
   await page.goto(new URL('#child',base).href);
-  await page.waitForSelector('#play');
+  await page.waitForSelector('[aria-controls=assets]');
   assert.equal(await page.inputValue('#model'),'child');
   await page.waitForFunction(() => document.querySelector('#clip').options.length > 1);
-  const [shot] = await Promise.all([page.waitForEvent('download'),page.click('#snap')]);
+  assert.equal(await page.locator('footer,aside,#dock').count(),0);
+  await page.click('[aria-controls=playback]');
+  await page.click('#pause');
+  assert.equal(await page.textContent('#pause'),'Resume');
+  await page.click('#pause');
+  await page.click('[aria-controls=camera]');
+  assert.equal(await page.locator('#views button').count(),6);
+  await page.click('[data-view=Top]');
+  await page.click('[aria-controls=export]');
+  const [shot] = await Promise.all([page.waitForEvent('download'),page.click('#png')]);
   assert.equal(shot.suggestedFilename(),'child.png');
   assert.equal(await shot.failure(), null);
   for (const width of [320,390,768,850,1200,1370,1440]) {
@@ -51,9 +60,9 @@ async function check() {
    assert.equal(await page.locator('canvas').count(),1);
   }
   await page.click('#clean');
-  assert(await page.locator('footer').isHidden());
+  assert(await page.locator('#tools').isHidden());
   await page.keyboard.press('Escape');
-  assert(await page.locator('footer').isVisible());
+  assert(await page.locator('#tools').isVisible());
   assert.deepEqual(errors,[]);
   console.log('3D Model Studio smoke test passed');
  } finally {

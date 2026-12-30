@@ -57,12 +57,11 @@
   <label>Body paint<input type="color" id="paint" value="#08786c"></label>
   <label>Driver door<input id="driver" type="checkbox"></label>
   <label>Passenger door<input id="passenger" type="checkbox"></label>
-  <button id="inspect">Inspect interior</button>
+  <button id="board" hidden aria-live="polite"></button>
  </section>
  <section id="camera" hidden>
   <h2>Camera</h2><div id="views" class="grid"></div>
   <label>Auto rotate<input id="rotate" type="checkbox"></label>
-  <button id="capture">Save screenshot</button>
  </section>
  <section id="display" hidden>
   <h2>Display</h2>
@@ -98,38 +97,9 @@
    <label><input type="radio" name="theme" value="Gloss"><span>Gloss</span></label>
   </fieldset>
   <label>Compact toolbar<input id="compact" type="checkbox"></label>
-  <label>Viewport shortcuts<input id="shortcuts" type="checkbox" checked></label>
-  <button id="present">Presentation mode</button>
  </section>
  <section id="more" hidden><h2>More tools</h2><nav id="extra"></nav></section>
 </main>
-<aside id="quick">
- <button id="angle" data-icon="cube" title="Camera views"><span id="angleName">Free Orbit</span></button>
- <div>
-  <button id="fit" data-icon="fit" title="Fit model to view"></button>
-  <button id="turn" data-icon="rotate" title="Auto rotate"></button>
-  <button id="snap" data-icon="photo" title="Save screenshot"></button>
- </div>
-</aside>
-<div id="dock">
- <button id="board" hidden aria-live="polite"></button>
- <div id="transport">
-  <button id="restart" data-icon="restart" title="Restart animation"></button>
-  <button id="play" data-icon="pause" title="Pause"></button>
-  <button id="motion"><span id="action"></span></button>
-  <button id="rate" title="Playback speed">1.0×</button>
- </div>
-</div>
-<footer>
- <button id="identity" data-icon="cube" title="Browse assets">
-  <span id="assetName"></span><span id="category"></span>
- </button>
- <div class="readout">
-  <span id="mode" data-icon="play"></span>
-  <span id="preset"></span>
-  <span id="stats">— FPS</span>
- </div>
-</footer>
 
 <script>
 window.addEventListener('error',function(e){

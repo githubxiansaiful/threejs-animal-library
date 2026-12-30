@@ -1,4 +1,4 @@
-import { studio, saved, playing } from './studio.js';
+import { studio, saved } from './studio.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { T, V, sin, cos, PI, abs, max, min, sqrt, TAU, clamp, mix, makeCanvas, $ } from './shared/core.js';
 import { downloadStandalone } from './shared/download.js';
@@ -452,7 +452,6 @@ function view(name='Free',instant=false){
  orbit.minDistance=interior?.02:.65;
  orbit.maxPolarAngle=interior?PI:PI*.495;
  if(wasInside!==interior)resize();
- $('angleName').textContent=name==='Free'?'Free Orbit':name;
  for(const b of $('views').children)b.classList.toggle('active',b.dataset.view===name);
  currentView=name;
  if(interior){
@@ -512,7 +511,6 @@ function view(name='Free',instant=false){
 
 }else if(currentType==='chanderGari'){
  if(name==='Free')offset.set(.47,.16,1);
- if(name==='Side')offset.set(0,.11,1);
  offset.normalize().multiplyScalar(cfg.distance);
 }else if(currentType==='crocodile'&&(name==='Front'||name==='Rear')){
  offset.normalize().multiplyScalar(4.95);
@@ -575,12 +573,13 @@ function animateCamera(now){
  if(u===1)transition=null;
 }
 function cameraButtons(model){
- const names=['Free','Front','Side','Rear','Top','Fit'];
+ const names=model.vehicle?['Front','Rear']:['Front','Side','Rear','Top'];
  if(model.vehicle)names.push(...Object.keys(angles),...Object.keys(cabin));
- names.push('Reset View');
+ if(model.vehicle)names.push('Top');
+ names.push('Fit','Reset View');
  $('views').replaceChildren(...names.map(name=>{
   const button=document.createElement('button');
-  button.textContent=({Free:'Free Orbit',Fit:'Fit Model'})[name]||name;
+  button.textContent=name==='Fit'?'Fit Model':name;
   button.dataset.view=name;
   button.onclick=()=>{
    if(orbit.autoRotate)$('rotate').click();
@@ -593,8 +592,7 @@ orbit.addEventListener('start',()=>{
  transition=null;
  if(interior)return;
  currentView='Free';
- $('angleName').textContent='Free Orbit';
- for(const b of $('views').children)b.classList.toggle('active',b.dataset.view==='Free');
+ for(const b of $('views').children)b.classList.remove('active');
 });
 
 // SKELETON DISPLAY
@@ -871,7 +869,6 @@ function updateCowShadows(){
 function pause(value){
 
  paused=value;
- playing(paused);
 
  $('pause').textContent=
   paused?'Resume':'Pause';
@@ -938,7 +935,6 @@ function display(){
  for(const id of ['background','grid'])$(id).parentElement.hidden=!studioMode;
  studioBackground.set(pasture.visible?0xc2dfef:$('background').value);
  const defaultStudio=studioMode&&$('background').value===$('background').defaultValue;
- document.body.classList.toggle('custom-scene',!defaultStudio);
  scene.background=underwater?(pond??=fish.pondBackground()):studioBackground;
  if(defaultStudio){
   const theme=document.body.dataset.theme;
@@ -1312,7 +1308,6 @@ $('speed').oninput=()=>{
   n.toFixed(
    Number.isInteger(n*10)?1:2
   )+'×';
- $('rate').textContent=$('speedValue').textContent;
 };
 
 
@@ -1341,14 +1336,11 @@ $('light').oninput=()=>{
 };
 $('rotate').onchange=()=>{
  orbit.autoRotate=$('rotate').checked;
- $('turn').setAttribute('aria-pressed',String(orbit.autoRotate));
  if(interior&&orbit.autoRotate)view();
 };
 $('paint').oninput=()=>animal.vehicle.setBodyColor($('paint').value);
 $('passenger').onchange=()=>animal.vehicle.setDoorOpen(Number($('passenger').checked),'passenger');
-$('inspect').onclick=()=>view('Passenger interior');
-$('fit').onclick=()=>view('Fit');
-$('png').onclick=$('capture').onclick=$('snap').onclick=()=>{
+$('png').onclick=()=>{
  renderer.render(scene,camera);
  const link=document.createElement('a');
  link.download=currentType+'.png';
@@ -1565,8 +1557,7 @@ if(water.visible){
   }
   const label=Array.from($('animations').children).find(b=>b.dataset.mode===lastMode)?.textContent||
    lastMode.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
-  $('action').textContent=label;
-  $('mode').replaceChildren($('mode').firstChild,label);
+  $(animal.driver?'vehicleState':'action').textContent=label;
   if(animal.clips && $('clip').value!==lastMode){
    $('clip').value='';
    $('loop').parentElement.hidden=true;

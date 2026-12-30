@@ -15,12 +15,6 @@ const paths={
  vehicle:'M4 10l2-6h12l2 6 M3 10h18v8H3z M6 14h2m8 0h2M5 18v2m14-2v2',
  more:'M4 12h1m6 0h1m6 0h1',
  focus:'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
- fit:'M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 8h8v8H8Z',
- rotate:'M5 7a10 6 0 1 1-2 8 M5 3v5H1',
- restart:'M4 10a8 8 0 1 1 1 6 M4 4v6h6',
- photo:'M3 7h5l2-3h4l2 3h5v13H3Z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
- cube:'M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10',
- play:'M6 4l13 8-13 8Z',pause:'M6 5h4v14H6z M14 5h4v14h-4z'
 };
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>';
 const prefix='3d-model-studio.';
@@ -30,13 +24,6 @@ export function saved(key){
 function save(key,value){
  try{localStorage.setItem(prefix+key,value)}catch{}
 }
-export function playing(paused){
- const button=$('play');
- button.title=paused?'Play':'Pause';
- button.setAttribute('aria-label',button.title);
- button.innerHTML=icon(paused?'play':'pause');
-}
-
 export function studio(groups){
  document.querySelector('header img').src=document.querySelector('link[rel=icon]').href;
  for(const node of document.querySelectorAll('[data-icon]')){
@@ -58,9 +45,8 @@ export function studio(groups){
  applyTheme();
  function preferences(){
   document.body.classList.toggle('compact',$('compact').checked);
-  $('quick').hidden=!$('shortcuts').checked;
  }
- for(const id of ['quality','shadows','wire','bones','env','grid','background','light','compact','shortcuts']){
+ for(const id of ['quality','shadows','wire','bones','env','grid','background','light','compact']){
   const el=$(id), value=saved(id), toggle=el.type==='checkbox';
   if(value!==null){
    if(toggle)el.checked=value==='true';
@@ -94,7 +80,6 @@ export function studio(groups){
   const left=anchor.getBoundingClientRect().left;
   const position=id==='assets'?edge:left;
   panel.style.left=Math.max(edge,Math.min(position,innerWidth-panel.offsetWidth-edge))+'px';
-  panel.classList.toggle('from-dock',anchor===$('dock'));
   if(id==='assets'){
    $('search').value='';
    filter();
@@ -122,6 +107,12 @@ export function studio(groups){
   button.setAttribute('aria-controls',id);
   button.setAttribute('aria-expanded','false');
   button.innerHTML=icon(id)+'<span>'+name+'</span>';
+  const detail={assets:'assetName',playback:'action',display:'preset',metrics:'stats',vehicle:'vehicleState'}[id];
+  if(detail){
+   const status=document.createElement('small');
+   status.id=detail;
+   button.querySelector('span').append(status);
+  }
   button.onclick=e=>{
    show(id);
    if(open===id&&e.detail===0){
@@ -147,9 +138,8 @@ export function studio(groups){
  $('views').addEventListener('click',e=>{
   if(e.target.closest('button'))close();
  });
- $('inspect').addEventListener('click',close);
  document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('section,#tools button,#motion,#rate,#angle,#identity'))close();
+  if(!e.target.closest('section,#tools button'))close();
  });
  function clean(on){
   close();
@@ -158,22 +148,12 @@ export function studio(groups){
   $('clean').setAttribute('aria-label',$('clean').title);
  }
  $('clean').onclick=()=>clean(!document.body.classList.contains('clean'));
- $('present').onclick=()=>clean(true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
    if(open)opener.focus();
    clean(false);
   }
  });
- $('angle').onclick=()=>show('camera',$('angle'));
- $('identity').onclick=()=>show('assets',$('identity'));
- $('motion').onclick=$('rate').onclick=e=>{
-  show('playback',$('dock'));
-  opener=e.currentTarget;
- };
- $('restart').onclick=()=>$('reset').click();
- $('play').onclick=()=>$('pause').click();
- $('turn').onclick=()=>$('rotate').click();
 
  const expanded=new Set((saved('folders')||'').split('|').filter(Boolean));
  const folders=new Map(),items=new Map();
@@ -228,11 +208,11 @@ export function studio(groups){
   folders.get(cfg.category).open=true;
   for(const [id,item] of items)item.classList.toggle('active',id===key);
   $('assetName').textContent=cfg.name;
-  $('category').textContent=cfg.category;
-  $('preset').innerHTML=icon('display')+$('quality').value;
+  buttons.assets.title=cfg.category+' / '+cfg.name;
+  $('preset').textContent=$('quality').value;
   buttons.wardrobe.hidden=!model.outfits;
   buttons.vehicle.hidden=!model.vehicle;
-  buttons.playback.hidden=$('transport').hidden=!cfg.actions.length;
+  buttons.playback.hidden=!cfg.actions.length;
   $('autoRow').hidden=!cfg.auto?.length;
   $('bones').parentElement.hidden=!model.bones?.length;
   if(open&&buttons[open].hidden)close();
