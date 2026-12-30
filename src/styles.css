@@ -111,7 +111,7 @@ footer svg{width:15px;height:15px}
 #stats{font-variant-numeric:tabular-nums}
 #stats:before{content:"";width:6px;height:6px;border-radius:50%;background:#48d897}
 #loading{inset:0;display:grid;place-items:center;background:var(--bg);z-index:5}
-@media(max-width:1360px){
+@media(max-width:1410px){
  #tools button:after{display:none}
  #tools button{padding:0 7px}
 }
@@ -120,6 +120,10 @@ footer svg{width:15px;height:15px}
  #tools button span{display:none}
  #tools button{width:42px}
  #tools svg{width:19px;height:19px}
+}
+@media(min-width:850px) and (max-width:1190px){
+ #tools button:is([aria-controls=assets],[aria-controls=playback],[aria-controls=camera]){width:auto}
+ #tools button:is([aria-controls=assets],[aria-controls=playback],[aria-controls=camera]) span{display:inline}
 }
 @media(max-width:760px){
  :root{--bar:50px}

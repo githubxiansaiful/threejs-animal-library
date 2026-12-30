@@ -46,8 +46,7 @@ export async function downloadStandalone() {
  try {
   const page = shell.cloneNode(true);
   page.querySelector('#model').dataset.initial = document.getElementById('model').value;
-  page.querySelector('#outfit').dataset.initial = document.getElementById('wardrobe').hidden &&
-   !document.querySelector('[aria-controls="wardrobe"]:not([hidden])') ? '' : document.getElementById('outfit').value;
+  page.querySelector('#outfit').dataset.initial = document.getElementById('outfit').value;
   const script = page.querySelector('script[type="module"][src]');
   if (script) {
    const css = page.querySelector('link[rel="stylesheet"]');

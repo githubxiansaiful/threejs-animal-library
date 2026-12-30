@@ -1,9 +1,57 @@
-const {chromium}=require('C:/Users/littl/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright-core');
-(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']});
-try{
-const p=await b.newPage({viewport:{width:1440,height:900},ignoreHTTPSErrors:true});
-p.on('pageerror',e=>console.log('error',e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))});p.on('requestfailed',r=>console.log(r.url().slice(0,120),r.failure()));
-await p.goto('http://127.0.0.1:8162/#cow');await p.waitForSelector('#loading',{state:'detached',timeout:20000});await p.waitForTimeout(3500);
-console.log(await p.evaluate(()=>['fps','tris','calls'].map(id=>document.getElementById(id).textContent)));
-await p.screenshot({path:'check.png'});
-}finally{await b.close()}})()
+// Optional smoke test. Start the HTTP server and make Playwright available first.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+const base = new URL(process.argv[2] || 'http://127.0.0.1:5501/');
+
+async function check() {
+ const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: ['--enable-unsafe-swiftshader']
+ });
+ try {
+  const page = await browser.newPage({ viewport: {width:1440, height:900} });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+   if (message.type() === 'error') errors.push(message.text().slice(0,250));
+  });
+  await page.goto(new URL('#cow', base).href);
+  await page.waitForSelector('#play');
+  await page.click('[aria-controls=assets]');
+  await page.fill('#search','tiger');
+  await page.click('#tree button:visible');
+  assert.equal(await page.inputValue('#model'),'tiger');
+  await page.click('[aria-controls=display]');
+  await page.selectOption('#quality','Medium');
+  await page.click('#wire');
+  await page.goto(new URL('index.html',base).href);
+  await page.waitForSelector('#play');
+  assert.equal(await page.inputValue('#model'),'tiger');
+  assert.equal(await page.inputValue('#quality'),'Medium');
+  assert(await page.isChecked('#wire'));
+  await page.goto(new URL('#child',base).href);
+  await page.waitForSelector('#play');
+  assert.equal(await page.inputValue('#model'),'child');
+  await page.waitForFunction(() => document.querySelector('#clip').options.length > 1);
+  const [shot] = await Promise.all([page.waitForEvent('download'),page.click('#snap')]);
+  assert.equal(shot.suggestedFilename(),'child.png');
+  assert.equal(await shot.failure(), null);
+  for (const width of [320,390,768,850,1200,1370,1440]) {
+   await page.setViewportSize({width,height:width===850 ? 390 : 840});
+   await page.waitForFunction(() => document.querySelector('header').scrollWidth <= innerWidth);
+   assert.equal(await page.locator('canvas').count(),1);
+  }
+  await page.click('#clean');
+  assert(await page.locator('footer').isHidden());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('footer').isVisible());
+  assert.deepEqual(errors,[]);
+  console.log('3D Model Studio smoke test passed');
+ } finally {
+  await browser.close();
+ }
+}
+check().catch(error => {
+ console.error(error);
+ process.exitCode = 1;
+});

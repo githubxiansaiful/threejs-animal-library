@@ -488,7 +488,7 @@ export function create(quality = 'High', options = {}) {
  }
  update(0);
  return {
-  root, parts, bones, legs, update, setOutfit, outfits, clips:motion.ready,
+  root, parts, bones, legs, update, setOutfit, outfits, clips:motion.ready, setClipLoop:motion.setClipLoop,
   get outfit() { return outfit; },
   setAnimation(name) { animation = name; },
   get animation() { return animation; },

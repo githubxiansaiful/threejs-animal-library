@@ -426,7 +426,7 @@ function resize(){
 
  camera.aspect=w/h;
  camera.fov=interior?80:2*Math.atan(.302*Math.max(
-  1.06,(currentType==='cow'?1.29:1.18)/camera.aspect,470/h
+  1.06,(config().category==='Human Characters'?.66:currentType==='cow'?1.29:1.18)/camera.aspect,470/h
  ))*180/PI;
  camera.updateProjectionMatrix();
 
@@ -485,8 +485,6 @@ function view(name='Free',instant=false){
   moveCamera(focus,direction.multiplyScalar(distance),instant||wasInside);
   return;
  }
-
- currentView=name;
 
  const cfg=config();
 
@@ -584,7 +582,10 @@ function cameraButtons(model){
   const button=document.createElement('button');
   button.textContent=({Free:'Free Orbit',Fit:'Fit Model'})[name]||name;
   button.dataset.view=name;
-  button.onclick=()=>view(name==='Reset View'?'Free':name);
+  button.onclick=()=>{
+   if(orbit.autoRotate)$('rotate').click();
+   view(name==='Reset View'?'Free':name);
+  };
   return button;
  }));
 }
@@ -881,6 +882,17 @@ const grid=new T.GridHelper(60,120,0x8996ab,0x8996ab);
 grid.material.transparent=true;
 grid.material.opacity=.18;
 grid.material.depthWrite=false;
+// Fade the grid before its outer edge, including when following a moving model.
+grid.material.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec2 gridPoint;\n'+shader.vertexShader.replace(
+  '#include <project_vertex>',
+  '#include <project_vertex>\ngridPoint=position.xz;'
+ );
+ shader.fragmentShader='varying vec2 gridPoint;\n'+shader.fragmentShader.replace(
+  '#include <opaque_fragment>',
+  'diffuseColor.a*=1.0-smoothstep(3.0,16.0,length(gridPoint));\n#include <opaque_fragment>'
+ );
+};
 const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.ShadowMaterial({opacity:.42}));
 floor.rotation.x=-PI/2;
 floor.position.y=-.003;
@@ -1113,8 +1125,10 @@ if(config().category==='Human Characters'){
 
 const selectedOutfits=new Map();
 function showPlayerControls(model){
- $('wardrobe').hidden=true;
- $('vehicle').hidden=true;
+ $('outfit').onchange=$('clip').onchange=null;
+ $('outfit').replaceChildren();
+ $('clip').replaceChildren();
+ $('loop').parentElement.hidden=true;
  $('motionLibrary').hidden=!model.clips;
  if(model.outfits){
  const outfit=$('outfit');
@@ -1141,6 +1155,8 @@ function showPlayerControls(model){
  });
  clip.onchange=()=>{
   $('auto').checked=false;
+  $('loop').parentElement.hidden=!model.setClipLoop;
+  model.setClipLoop?.($('loop').checked);
   model.setAnimation(clip.value);
   pause(false);
  };
@@ -1254,8 +1270,14 @@ $('reset').onclick=()=>{
  const libraryClip=$('clip').value;
  load();
  animal.setAnimation(mode);
- if(libraryClip&&animal.clips)animal.clips.then(()=>{$('clip').value=libraryClip});
+ const model=animal;
+ if(libraryClip&&model.clips)model.clips.then(()=>{
+  if(animal!==model)return;
+  $('clip').value=libraryClip;
+  $('clip').onchange();
+ });
 };
+$('loop').onchange=()=>animal.setClipLoop($('loop').checked);
 
 $('speed').oninput=()=>{
 
@@ -1308,7 +1330,16 @@ $('png').onclick=$('capture').onclick=$('snap').onclick=()=>{
  link.click();
 };
 window.addEventListener('resize',resize);
-$('download').onclick=()=>downloadStandalone();
+$('download').onclick=async()=>{
+ const button=$('download');
+ button.disabled=true;
+ button.textContent='Preparing HTML…';
+ try{await downloadStandalone()}
+ finally{
+  button.disabled=false;
+  button.textContent='Download complete HTML';
+ }
+};
 
 // ============================================
 // AUTO BEHAVIOUR
@@ -1436,6 +1467,9 @@ function frame(now){
  camera.position.add(motion);
 
  orbit.target.add(motion);
+ if(grid.visible){
+  grid.position.set(Math.round(position.x*2)/2,0,Math.round(position.z*2)/2);
+ }
  animateCamera(now);
 
  orbit.update();
@@ -1507,7 +1541,10 @@ if(water.visible){
    lastMode.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
   $('action').textContent=label;
   $('mode').replaceChildren($('mode').firstChild,label);
-  if(animal.clips && $('clip').value!==lastMode) $('clip').value='';
+  if(animal.clips && $('clip').value!==lastMode){
+   $('clip').value='';
+   $('loop').parentElement.hidden=true;
+  }
 
   for(const button of $('animations').children){
 

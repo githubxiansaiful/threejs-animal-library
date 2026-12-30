@@ -102,9 +102,16 @@ export function studio(groups){
   buttons.more.hidden=!mobile.matches;
  }
  layout();
- window.addEventListener('resize',layout);
+ mobile.addEventListener('change',layout);
+ window.addEventListener('resize',()=>{
+  if(!mobile.matches)close();
+ });
+ $('views').addEventListener('click',e=>{
+  if(e.target.closest('button'))close();
+ });
+ $('inspect').addEventListener('click',close);
  document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('section,#tools,#dock,#angle'))close();
+  if(!e.target.closest('section,#tools button,#motion,#rate,#angle'))close();
  });
  function clean(on){
   close();

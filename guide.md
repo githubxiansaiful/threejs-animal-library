@@ -1,6 +1,6 @@
-# Model guide
+# 3D Model Studio model guide
 
-This project has one page (`index.html`). Its styles are in `src/styles.css`, the scene and controls are in `src/main.js`, and each model has a folder under `src/models/`.
+The library entry point is `index.html`. Styles live in `src/styles.css`. The registry, scene and camera live in `src/main.js`, and `src/studio.js` handles menus, folders and preferences. Models live under `src/models/` and `vehicles/`.
 
 ## Add a model to this library
 
@@ -86,7 +86,7 @@ In `src/main.js`, add an import alongside the other models:
 import * as tiger from './models/tiger/index.js';
 ```
 
-Then add `tiger` to the `models` object near the top of that file. The selector and category group appear automatically. No HTML or CSS edit is needed for a standard model. Add special lighting or camera behavior in `src/main.js` only if the model needs it.
+Then add `tiger` to the `models` object near the top of that file. The asset entry and category folder appear automatically. No HTML or CSS edit is needed for a standard model. Add special lighting or camera behavior in `src/main.js` only if the model needs it.
 
 ### 4. Try it
 
@@ -94,7 +94,7 @@ Serve the project directory over HTTP, open `index.html`, select Tiger, try ever
 
 ## Copy one model into another project
 
-The library's **Download** button exports the entire viewer. To use just one model in another project, copy its model module and the files it imports. You do not need this project's `index.html`, `src/main.js`, `src/styles.css`, or `src/shared/download.js`.
+**Export → Download complete HTML** exports the entire viewer. To use just one model in another project, copy its model module and the files it imports. You do not need this project's `index.html`, `src/main.js`, `src/styles.css`, or `src/shared/download.js`.
 
 | Model | Files to copy |
 | --- | --- |

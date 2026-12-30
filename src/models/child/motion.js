@@ -58,12 +58,22 @@ export function createMotion({body,spine,head,arms,legs,scale}) {
   return [];
  });
 
+ let repeat=true;
+ function setClipLoop(value) {
+  repeat=value;
+  active=null;
+ }
  function sample(mode,dt,time) {
   const name = aliases[mode] || mode;
   const clip = clips?.get(name);
-  if (name!==active || (clip && !mixer.existingAction(clip)?.isRunning())) {
+  if (name!==active || (clip && !mixer.existingAction(clip)?.isScheduled())) {
    mixer?.stopAllAction();
-   if (clip) mixer.clipAction(clip).reset().play();
+   if (clip) {
+    const action=mixer.clipAction(clip).reset();
+    const loop=repeat || mode!==name;
+    action.clampWhenFinished=!loop;
+    action.setLoop(loop?T.LoopRepeat:T.LoopOnce,loop?Infinity:1).play();
+   }
    active = name;
    elapsed = dt===0 ? 1 : 0;
    rig.forEach((joint,i)=>previous[i].copy(joint.quaternion));
@@ -132,5 +142,5 @@ export function createMotion({body,spine,head,arms,legs,scale}) {
   rig.forEach((joint,i)=>joint.quaternion.slerp(previous[i],weight));
   body.position.lerp(previousPosition,weight);
  }
- return {ready,sample,blend,dispose(){ disposed=true; mixer?.stopAllAction(); }};
+ return {ready,sample,blend,setClipLoop,dispose(){ disposed=true; mixer?.stopAllAction(); }};
 }
