@@ -1,6 +1,6 @@
-﻿# threejs-3D-models
+# threejs-3D-models
 
-Sungsang Para is a browser-based Three.js library with 20 models. Explore animated animals and human characters, or watch a driver climb into Chander Gari, a hill transport vehicle inspired by Bandarban, Bangladesh.
+This browser-based Three.js library includes 20 models. Explore animated animals and human characters, or watch a driver climb into Chander Gari, a hill transport vehicle inspired by Bandarban, Bangladesh.
 
 [![Chander Gari viewed from the front right](vehicles/chander-gari/screenshots/front-three-quarter.png)](vehicles/chander-gari/README.md)
 
@@ -18,7 +18,7 @@ The pages load JavaScript modules over HTTP and fetch Three.js 0.170.0 and its a
 
 ## Explore the models
 
-Use **Select Model** to switch between entries. Drag to orbit, scroll to zoom and right-drag to pan. Choose an animation or enable **Auto Behaviour** to cycle through actions. Adjust the speed, pause playback or switch between High, Medium and Low quality. The viewer displays FPS, triangles and draw calls.
+Use **Select Model** to switch between entries. Drag to orbit, scroll to zoom and right-drag to pan. Choose an animation or enable **Auto** to cycle through actions. Adjust the speed, pause playback or switch between High, Medium and Low quality. Open **Performance** to see FPS, triangles and draw calls.
 
 To open a specific model, append its registry key to the viewer URL, such as [#tiger](http://127.0.0.1:5501/#tiger). The viewer reads the key when the page loads.
 
@@ -35,7 +35,7 @@ To open a specific model, append its registry key to the viewer URL, such as [#t
 
 Open the [boy character](http://127.0.0.1:5501/#child) and use **Wardrobe** to change clothes during playback. The viewer remembers the outfit when you switch quality. In code, call `setOutfit(id)` with `classic`, `bunny-tee`, `navy-suit` or `elephant-shirt`.
 
-Idle, Walk and Run use retargeted clips once the animation library loads. The **Quaternius animation library** selector lets you preview all 43 clips in place, including the reference pose. The rig follows the head, torso and limbs.
+Idle, Walk and Run use retargeted clips once the animation library loads. The **Animation library** selector lets you preview all 43 clips in place, including the reference pose. The rig follows the head, torso and limbs.
 
 ### Chander Gari
 
@@ -45,7 +45,7 @@ See the [vehicle guide](vehicles/chander-gari/README.md) for camera presets, scr
 
 ## Download the viewer
 
-Click **Download complete HTML** beside the model name to save `Sungsang-Para.html`. The file embeds the local JavaScript, styles and animation GLB. It opens with the selected model and outfit and still loads Three.js from jsDelivr.
+Click **Download complete HTML** beside the model name to save `threejs-3D-models.html`. The file embeds the local JavaScript, styles, DM Sans font and animation GLB. It opens with the selected model and outfit and still loads Three.js from jsDelivr.
 
 ## Add or reuse a model
 

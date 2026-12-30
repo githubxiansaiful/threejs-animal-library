@@ -29,7 +29,7 @@ let originalCowBehaviour = null;
 
 const groups = new Map();
 for (const [key, model] of Object.entries(models)) {
- const { category, icon, name } = model.metadata;
+ const { category, name } = model.metadata;
  if (!groups.has(category)) {
   const group = document.createElement('optgroup');
   group.label = category;
@@ -38,7 +38,7 @@ for (const [key, model] of Object.entries(models)) {
  }
  const option = document.createElement('option');
  option.value = key;
- option.textContent = `${icon} ${name}`;
+ option.textContent = name;
  groups.get(category).append(option);
 }
 
@@ -400,49 +400,6 @@ batch(
 );
 
 // ============================================
-const actionInfo={
- bite:['⋁','Bite'],
- bask:['☼','Bask'],
- trumpet:['♫','Trumpet'],
- stalk:['⤳','Stalk'],
- roar:['♫','Roar'],
- swim:['≈','Swim'],
- dart:['➜','Dart'],
- rise:['↗','Rise'],
- dive:['↘','Dive'],
- feed:['◌','Feed'],
- idle:['◉','Idle'],
- walk:['♧','Walk'],
- run:['➜','Run'],
- graze:['♧','Graze'],
- drink:['♢','Drink'],
- rest:['☾','Rest'],
- stand:['↑','Stand Up'],
- moo:['♫','Moo'],
- look:['◎','Look'],
- peck:['⌄','Peck'],
- crow:['♫','Crow'],
- quack:['♫','Quack'],
- flap:['⋈','Flap'],
- sit:['♙','Sit'],
- sleep:['☾','Sleep'],
- groom:['♡','Groom'],
- meow:['♫','Meow'],
- stretch:['↔','Stretch'],
-  sniff:['◎','Sniff'],
- bark:['♫','Bark'],
- wag:['∿','Wag Tail'],
- wave:['✋','Wave'],
-
- point:['☞','Point'],
-
- nod:['↕','Nod'],
-
- squat:['↓','Squat'],
-
- bow:['⤵','Bow'],
-};
-
 let animal;
 let currentType='cow';
 let paused=false;
@@ -464,19 +421,10 @@ function resize(){
  const w=innerWidth;
  const h=innerHeight;
 
- const mobile=w<=800;
-
- const clean=document.body.classList.contains('clean');
-
- 
-  const gutter=mobile||clean?0:
-    currentType==='cow'?
-      (w<=950?294:340):335;
-
-
- const vertical=
-  mobile&&document.body.classList.contains('open')
-   ?h*(currentType==='cow'?.44:.43):0;
+ const mobile=w<=800 && h>490;
+ const visible=$('panel').offsetWidth>0;
+ const gutter=visible&&!mobile?w-$('panel').offsetLeft:0;
+ const vertical=visible&&mobile?h-$('panel').offsetTop:0;
 
  camera.aspect=w/h;
 
@@ -491,7 +439,7 @@ function resize(){
    .302*Math.max(
     1,
     (currentType==='cow'?1.29:1.18)/available,
-    vertical?(currentType==='cow'?1.85:1.8):1
+    vertical?1.1*h/(h-vertical):Math.max(1,500/h)
 
    )
   )*180/PI;
@@ -602,7 +550,9 @@ for(const name of [
 
 const home=document.createElement('button');
 
-home.textContent='↻';
+home.title='Reset camera';
+home.setAttribute('aria-label',home.title);
+home.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6 M4 4v6h6"/></svg>';
 home.onclick=()=>view();
 
 $('views').append(home);
@@ -896,7 +846,7 @@ function pause(value){
  paused=value;
 
  $('pause').textContent=
-  paused?'▶ Resume':'Ⅱ Pause';
+  paused?'Resume':'Pause';
 }
 
 const studioBackground=scene.background;
@@ -1133,7 +1083,6 @@ function showPlayerControls(model){
  outfit.onchange=()=>{
   selectedOutfits.set(currentType,outfit.value);
   model.setOutfit(outfit.value);
-  $('outfitDetail').textContent=model.outfits.find(item=>item.id===model.outfit).detail;
  };
  outfit.onchange();
  const clip=$('clip');
@@ -1141,7 +1090,7 @@ function showPlayerControls(model){
  clip.replaceChildren(new Option('Loading animations…',''));
  model.clips.then(names=>{
   if(animal!==model)return;
-  const placeholder=new Option(names.length ? 'Choose from '+names.length+' clips' : 'Could not load animations','');
+  const placeholder=new Option(names.length ? 'Animation library ('+names.length+')' : 'Could not load animations','');
   placeholder.disabled=true;
   clip.replaceChildren(placeholder,...names.map(name=>new Option(name.replaceAll('_',' '),name)));
   clip.value='';
@@ -1172,17 +1121,10 @@ function load(){
 
  animal=models[currentType].create($('quality').value);
  syncBoarding();
- $('auto').parentElement.style.display=animal.driver?'none':'';
- $('animations').parentElement.querySelector('h2').textContent=animal.driver?'Driver interaction':'Animation';
+ $('playback').hidden=Boolean(animal.driver);
  showPlayerControls(animal);
 
  scene.add(animal.root);
-
- $('name').textContent=cfg.name;
- $('assetId').textContent=cfg.id;
- $('category').textContent=cfg.category;
- $('badge').textContent=cfg.icon;
- $('badge').style.background=cfg.background;
 
  $('animations').replaceChildren();
 
@@ -1192,12 +1134,8 @@ function load(){
 
   button.dataset.mode=key;
 
-  const [symbol,label]=actionInfo[key]??[
-   '•',key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())
-  ];
-
-  button.innerHTML=
-   '<span>'+symbol+'</span>'+label;
+  button.textContent=key==='stand'?'Stand Up':key==='wag'?'Wag Tail':
+   key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
 
   button.onclick=()=>{
 
@@ -1251,15 +1189,8 @@ function load(){
 }
 
 $('model').onchange=()=>{
-
+ if(innerWidth<=800)document.body.classList.remove('open');
  load();
-
- if(innerWidth<=800){
-
-  document.body.classList.remove('open');
-
-  resize();
- }
 };
 
 $('quality').onchange=load;
@@ -1306,31 +1237,37 @@ for(const id of ['wire','env','shadows']){
  $(id).onchange=display;
 }
 
-$('menu').onclick=()=>{
-
- document.body.classList.toggle('open');
-
+function syncControls(){
+ $('menu').setAttribute('aria-expanded',String($('panel').offsetWidth>0));
+ $('clean').setAttribute('aria-pressed',String(document.body.classList.contains('clean')));
  resize();
+}
+
+$('performance').onclick=()=>{
+ $('metrics').hidden=!$('metrics').hidden;
+ $('performance').setAttribute('aria-expanded',String(!$('metrics').hidden));
+};
+
+$('menu').onclick=()=>{
+ document.body.classList.toggle(innerWidth<=800?'open':'collapsed');
+ syncControls();
 };
 
 $('clean').onclick=()=>{
-
  document.body.classList.toggle('clean');
-
- resize();
+ syncControls();
 };
 
 window.addEventListener('keydown',e=>{
-
  if(e.key==='Escape'){
-
   document.body.classList.remove('open','clean');
-
-  resize();
+  $('metrics').hidden=true;
+  $('performance').setAttribute('aria-expanded','false');
+  syncControls();
  }
 });
 
-window.addEventListener('resize',resize);
+window.addEventListener('resize',syncControls);
 
 $('download').onclick=()=>downloadStandalone();
 
@@ -1415,6 +1352,7 @@ function behaviour(dt){
 const initialModel=location.hash.slice(1) || $('model').dataset.initial;
 if(Object.hasOwn(models,initialModel)) $('model').value=initialModel;
 load();
+syncControls();
 
 $('loading')?.remove();
 

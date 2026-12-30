@@ -31,6 +31,15 @@ async function inlineModule(url) {
  return dataUrl;
 }
 
+function readDataUrl(blob) {
+ return new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
+ });
+}
+
 export async function downloadStandalone() {
  try {
   const page = document.documentElement.cloneNode(true);
@@ -40,19 +49,17 @@ export async function downloadStandalone() {
    const style = document.createElement('style');
    const sheet = await fetch(css.href);
    if (!sheet.ok) throw new Error('Could not load viewer styles');
-   style.textContent = await sheet.text();
+   const font = await fetch(new URL('../assets/dm-sans.woff2', css.href));
+   if (!font.ok) throw new Error('Could not load DM Sans');
+   const fontData = await readDataUrl(await font.blob());
+   style.textContent = (await sheet.text()).replace('../assets/dm-sans.woff2', fontData);
    css.replaceWith(style);
    const glb = await fetch(new URL('./assets/animations/quaternius/UAL1_Standard.glb',document.baseURI));
    if (!glb.ok) throw new Error('Could not load the animation library');
    const data = document.createElement('script');
    data.type = 'application/octet-stream';
    data.id = 'childMotionData';
-   data.textContent = await new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=>resolve(reader.result);
-    reader.onerror = ()=>reject(reader.error);
-    glb.blob().then(blob=>reader.readAsDataURL(blob),reject);
-   });
+   data.textContent = await readDataUrl(await glb.blob());
    script.before(data);
    page.querySelector('body > canvas')?.remove();
    const selector = page.querySelector('#model');
@@ -72,7 +79,7 @@ export async function downloadStandalone() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Sungsang-Para.html';
+  link.download = 'threejs-3D-models.html';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
  } catch (error) {

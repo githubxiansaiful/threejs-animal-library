@@ -1,43 +1,49 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chander Gari · Sungsang Para Vehicle Studio</title>
+<title>Chander Gari · Vehicle Studio</title>
+<link rel="stylesheet" href="../../src/styles.css">
 <link rel="stylesheet" href="studio.css">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 </head>
-<body>
+<body class="studio">
 <main>
  <section id="stage" aria-label="3D vehicle preview">
-  <header>
-   <div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#13574e"/><path d="M5 27 15 13l6 9 4-6 10 11M6 31h28" stroke="#fff5d8" stroke-width="2.6" stroke-linejoin="round"/><circle cx="27" cy="10" r="3.4" fill="#ffcb3e"/></svg>Sungsang Para <span>Vehicle studio</span></div>
-   <h1>Chander Gari</h1>
-   <p>Bandarban <b>·</b> Bangladesh <b>·</b> 1998</p>
-  </header>
-  <button id="inspect" aria-controls="panel" aria-expanded="false">Inspect</button>
+  <header><h1>Chander Gari</h1></header>
+<div class="toolbar">
+ <button id="performance" title="Performance" aria-label="Performance" aria-controls="metrics" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19v-6 M12 19V5 M19 19V9"/></svg></button>
+ <button id="inspect" title="Controls" aria-label="Controls" aria-controls="panel" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M14 4v16 M17 9h1 M17 12h1"/></svg></button>
+</div>
+
+<div id="metrics" class="metrics" hidden>
+ <span><b id="meshes">&mdash;</b> Meshes</span>
+ <span><b id="tri">&mdash;</b> Triangles</span>
+ <span><b id="calls">&mdash;</b> Draw calls</span>
+</div>
+
   <button id="board" aria-live="polite">F · Enter vehicle</button>
   <nav aria-label="Camera controls">
-   <button id="prev" aria-label="Previous camera">‹</button>
+   <button id="prev" aria-label="Previous camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
    <select id="camera" aria-label="Camera view"></select>
-   <button id="next" aria-label="Next camera">›</button>
-   <button id="reset" title="Reset camera" aria-label="Reset camera">↺</button>
+   <button id="next" aria-label="Next camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button id="reset" title="Reset camera" aria-label="Reset camera"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6 M4 4v6h6"/></svg></button>
   </nav>
-  <div class="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Right-drag to pan</div>
   <div id="loading">Preparing vehicle…</div>
  </section>
  <aside id="panel">
-  <div class="panel-title"><strong>Inspector</strong><select id="detail" aria-label="Model detail"><option value="high">High detail</option><option value="low">Low detail</option></select></div>
   <section>
-   <div class="label">Body finish <output id="paintName">Hill green</output></div>
+   <div class="row"><h2>Appearance</h2><select id="detail" aria-label="Model detail"><option value="high">High detail</option><option value="low">Low detail</option></select></div>
+   <div class="row paint">Paint <output id="paintName">Hill green</output></div>
    <div id="paints">
-    <button title="Hill green" style="--c:#08786c" aria-pressed="true"></button>
-    <button title="Ivory" style="--c:#ece8dc"></button>
-    <button title="Saffron" style="--c:#db8e26"></button>
-    <button title="Oxide red" style="--c:#a83928"></button>
-    <button title="River blue" style="--c:#265675"></button>
+    <button aria-label="Hill green" title="Hill green" style="--c:#08786c" aria-pressed="true"></button>
+    <button aria-label="Ivory" title="Ivory" style="--c:#ece8dc"></button>
+    <button aria-label="Saffron" title="Saffron" style="--c:#db8e26"></button>
+    <button aria-label="Oxide red" title="Oxide red" style="--c:#a83928"></button>
+    <button aria-label="River blue" title="River blue" style="--c:#265675"></button>
     <input type="color" id="custom" value="#08786c" title="Custom paint" aria-label="Custom paint">
    </div>
    <label>Roof rack <input type="checkbox" id="rack" checked></label>
@@ -49,14 +55,13 @@
    <label>Wheel rotation <input type="checkbox" id="spin"></label>
    <label for="steer">Steering <output id="degrees">0°</output></label>
    <input type="range" min="-18" max="18" step="1" value="0" id="steer">
-   <div class="ends"><span>Left</span><button id="center">Center</button><span>Right</span></div>
+   <button id="center">Center wheels</button>
   </section>
   <section>
    <h2>Display</h2>
    <label>Auto-rotate <input type="checkbox" id="auto"></label>
    <label>Wireframe <input type="checkbox" id="wire"></label>
   </section>
-  <div class="stats" aria-label="Visible model statistics"><div>Triangles<strong id="tri">—</strong></div><div>Meshes<strong id="meshes">—</strong></div><div>Draw calls<strong id="calls">—</strong></div></div>
  </aside>
 </main>
 <script type="module" src="./studio.js"></script>

@@ -1,4 +1,4 @@
-﻿import * as T from 'three';
+import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createChanderGari } from './chander-gari.js';
@@ -86,8 +86,6 @@ function view(){
  interior=typeof preset==='string';
  controls.minDistance=interior?.085:1.4;
  controls.maxPolarAngle=interior?Math.PI-.04:Math.PI*.498;
- stage.classList.toggle('inside',interior);
- stage.classList.toggle('secondary',$('camera').selectedIndex!==0);
  camera.fov=interior?80:33;
  camera.updateProjectionMatrix();
  if(interior){
@@ -103,7 +101,8 @@ function view(){
   const span=overhead?2.51:2.43*Math.abs(dir.z)+1.07*Math.abs(dir.x);
   const depth=2.43*Math.abs(dir.x)+1.07*Math.abs(dir.z);
   const height=overhead?1.17:1.26+dir.y*depth;
-  const distance=Math.max(height*1.32/.296+depth*.65,span*(overhead?1.24:1.13)/(.296*camera.aspect)+depth*.57,6.9);
+  const clearance=stage.clientHeight<540 && !document.body.classList.contains('open')?1.68:1.32;
+  const distance=Math.max(height*clearance/.296+depth*.65,span*(overhead?1.24:1.13)/(.296*camera.aspect)+depth*.57,6.9);
   camera.position.copy(controls.target).addScaledVector(dir,distance);
  }
  controls.update();dirty=true;
@@ -122,10 +121,20 @@ $('auto').onchange=()=>{
  if(interior){$('camera').selectedIndex=0;view();}
  controls.autoRotate=$('auto').checked;dirty=true;
 };
+function syncPanel(){
+ $('inspect').setAttribute('aria-expanded',String($('panel').offsetWidth>0));
+}
 $('inspect').onclick=()=>{
- const open=$('panel').classList.toggle('open');
- $('inspect').setAttribute('aria-expanded',String(open));$('inspect').textContent=open?'Close':'Inspect';
+ document.body.classList.toggle(innerWidth<=800?'open':'collapsed');
+ syncPanel();
+ resize();
 };
+$('performance').onclick=()=>{
+ $('metrics').hidden=!$('metrics').hidden;
+ $('performance').setAttribute('aria-expanded',String(!$('metrics').hidden));
+};
+window.addEventListener('resize',syncPanel);
+syncPanel();
 function colour(button,value){
  paint=value;vehicle.setBodyColor(value);dirty=true;
  for(const el of document.querySelectorAll('#paints button'))el.setAttribute('aria-pressed',String(el===button));
