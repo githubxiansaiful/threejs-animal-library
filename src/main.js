@@ -1,3 +1,4 @@
+import { studio, saved, playing } from './studio.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { T, V, sin, cos, PI, abs, max, min, sqrt, TAU, clamp, mix, makeCanvas, $ } from './shared/core.js';
 import { downloadStandalone } from './shared/download.js';
@@ -41,6 +42,8 @@ for (const [key, model] of Object.entries(models)) {
  option.textContent = name;
  groups.get(category).append(option);
 }
+
+const selectAsset=studio(groups);
 
 // SCENE
 // ============================================
@@ -421,29 +424,10 @@ function resize(){
  const w=innerWidth;
  const h=innerHeight;
 
- const mobile=w<=800 && h>490;
- const visible=$('panel').offsetWidth>0;
- const gutter=visible&&!mobile?w-$('panel').offsetLeft:0;
- const vertical=visible&&mobile?h-$('panel').offsetTop:0;
-
  camera.aspect=w/h;
-
- camera.setViewOffset(
-  w,h,gutter/2,vertical/2,w,h
- );
-
- const available=(w-gutter)/h;
-
- camera.fov=
-  2*Math.atan(
-   .302*Math.max(
-    1,
-    (currentType==='cow'?1.29:1.18)/available,
-    vertical?1.1*h/(h-vertical):Math.max(1,500/h)
-
-   )
-  )*180/PI;
-
+ camera.fov=interior?80:2*Math.atan(.302*Math.max(
+  1.06,(currentType==='cow'?1.29:1.18)/camera.aspect,470/h
+ ))*180/PI;
  camera.updateProjectionMatrix();
 
  renderer.setPixelRatio(
@@ -456,7 +440,51 @@ function resize(){
  renderer.setSize(w,h);
 }
 
-function view(name='Free'){
+let interior=false,transition=null;
+const cabin={'Driver interior':'DriverCamera','Passenger interior':'PassengerCamera'};
+const angles={'Front three-quarter':[.84,.169,.72],'Rear three-quarter':[-.81,.24,.78],
+ Right:[0,.105,1],Left:[0,.105,-1]};
+
+function view(name='Free',instant=false){
+ const wasInside=interior;
+ interior=Object.hasOwn(cabin,name);
+ transition=null;
+ orbit.minDistance=interior?.02:.65;
+ orbit.maxPolarAngle=interior?PI:PI*.495;
+ if(wasInside!==interior)resize();
+ $('angleName').textContent=name==='Free'?'Free Orbit':name;
+ for(const b of $('views').children)b.classList.toggle('active',b.dataset.view===name);
+ currentView=name;
+ if(interior){
+  $('rotate').checked=false;
+  $('rotate').onchange();
+  const driver=name==='Driver interior';
+  const occupied=driver&&animal.driver.seated;
+  animal.vehicle.attachments[cabin[name]].getWorldPosition(camera.position);
+  if(occupied)camera.position.add(new V(.17,.075,0));
+  orbit.target.copy(camera.position).addScaledVector(new V(1,driver?(occupied?-.67:-.48):-.176,driver?0:-.395),.31);
+  orbit.update();
+  return;
+ }
+ if(name==='Top'||name==='Fit'||angles[name]){
+  const box=new T.Box3().setFromObject(animal.root);
+  const focus=box.getCenter(new V());
+  const direction=name==='Top'?new V(0,1,.0001):angles[name]?new V(...angles[name]):
+   camera.position.clone().sub(orbit.target);
+  direction.normalize();
+  const up=new V(0,1,0),right=new V().crossVectors(up,direction).normalize();
+  up.crossVectors(direction,right);
+  const slope=Math.tan(camera.fov*PI/360);
+  let distance=0;
+  for(let i=0;i<8;i++){
+   const corner=new V(...['x','y','z'].map((axis,j)=>box[i&(1<<j)?'max':'min'][axis])).sub(focus);
+   distance=max(distance,corner.dot(direction)+max(
+    abs(corner.dot(up))*1.41,abs(corner.dot(right))*1.15/camera.aspect
+   )/slope);
+  }
+  moveCamera(focus,direction.multiplyScalar(distance),instant||wasInside);
+  return;
+ }
 
  currentView=name;
 
@@ -519,57 +547,55 @@ function view(name='Free'){
   .applyQuaternion(animal.root.quaternion)
   .add(animal.root.position);
 
- orbit.target.copy(focus);
+ moveCamera(focus,offset,instant||wasInside);
+}
 
- camera.position.copy(focus).add(offset);
-
- orbit.update();
-
- for(const b of $('views').children){
-
-  b.classList.toggle(
-   'active',
-   b.dataset.view===name
-  );
+function moveCamera(focus,offset,instant){
+ if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  orbit.target.copy(focus);
+  camera.position.copy(focus).add(offset);
+  orbit.update();
+  return;
  }
+ const start=new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
+ const end=new T.Spherical().setFromVector3(offset);
+ const delta=end.theta-start.theta;
+ end.theta=start.theta+Math.atan2(sin(delta),cos(delta));
+ transition={start,end,pan:focus.sub(orbit.target),last:0,time:performance.now()};
 }
-
-for(const name of [
- 'Free','Front','Side','Rear'
-]){
-
- const button=document.createElement('button');
-
- button.textContent=name;
- button.dataset.view=name;
-
- button.onclick=()=>view(name);
-
- $('views').append(button);
+function animateCamera(now){
+ if(!transition)return;
+ const {start,end,pan,last,time}=transition;
+ const u=clamp((now-time)/360,0,1),t=u*u*(3-2*u);
+ orbit.target.addScaledVector(pan,t-last);
+ camera.position.setFromSphericalCoords(
+  T.MathUtils.lerp(start.radius,end.radius,t),
+  T.MathUtils.lerp(start.phi,end.phi,t),
+  T.MathUtils.lerp(start.theta,end.theta,t)
+ ).add(orbit.target);
+ transition.last=t;
+ if(u===1)transition=null;
 }
-
-const home=document.createElement('button');
-
-home.title='Reset camera';
-home.setAttribute('aria-label',home.title);
-home.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6 M4 4v6h6"/></svg>';
-home.onclick=()=>view();
-
-$('views').append(home);
-
+function cameraButtons(model){
+ const names=['Free','Front','Side','Rear','Top','Fit'];
+ if(model.vehicle)names.push(...Object.keys(angles),...Object.keys(cabin));
+ names.push('Reset View');
+ $('views').replaceChildren(...names.map(name=>{
+  const button=document.createElement('button');
+  button.textContent=({Free:'Free Orbit',Fit:'Fit Model'})[name]||name;
+  button.dataset.view=name;
+  button.onclick=()=>view(name==='Reset View'?'Free':name);
+  return button;
+ }));
+}
 orbit.addEventListener('start',()=>{
-
+ transition=null;
+ if(interior)return;
  currentView='Free';
-
- for(const b of $('views').children){
-
-  b.classList.toggle(
-   'active',b.dataset.view==='Free'
-  );
- }
+ $('angleName').textContent='Free Orbit';
+ for(const b of $('views').children)b.classList.toggle('active',b.dataset.view==='Free');
 });
 
-// ============================================
 // SKELETON DISPLAY
 // ============================================
 
@@ -844,12 +870,22 @@ function updateCowShadows(){
 function pause(value){
 
  paused=value;
+ playing(paused);
 
  $('pause').textContent=
   paused?'Resume':'Pause';
 }
 
 const studioBackground=scene.background;
+const grid=new T.GridHelper(60,120,0x8996ab,0x8996ab);
+grid.material.transparent=true;
+grid.material.opacity=.18;
+grid.material.depthWrite=false;
+const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.ShadowMaterial({opacity:.42}));
+floor.rotation.x=-PI/2;
+floor.position.y=-.003;
+floor.receiveShadow=true;
+scene.add(grid,floor);
 let pond;
 function display(){
 
@@ -866,7 +902,11 @@ function display(){
 
  scene.fog=pasture.visible?fog:null;
 
- studioBackground.set(pasture.visible?0xc2dfef:0xe7ece5);
+ const studioMode=!$('env').checked;
+ grid.visible=studioMode&&$('grid').checked;
+ floor.visible=studioMode&&$('shadows').checked;
+ for(const id of ['background','grid'])$(id).parentElement.hidden=!studioMode;
+ studioBackground.set(pasture.visible?0xc2dfef:$('background').value);
  scene.background=underwater?(pond??=fish.pondBackground()):studioBackground;
 
  renderer.shadowMap.enabled=$('shadows').checked;
@@ -1073,9 +1113,10 @@ if(config().category==='Human Characters'){
 
 const selectedOutfits=new Map();
 function showPlayerControls(model){
- $('wardrobe').hidden=!model.outfits;
+ $('wardrobe').hidden=true;
+ $('vehicle').hidden=true;
  $('motionLibrary').hidden=!model.clips;
- if(!model.outfits)return;
+ if(model.outfits){
  const outfit=$('outfit');
  outfit.replaceChildren(...model.outfits.map(item=>new Option(item.name,item.id)));
  const selection=selectedOutfits.get(currentType) || $('outfit').dataset.initial;
@@ -1085,6 +1126,8 @@ function showPlayerControls(model){
   model.setOutfit(outfit.value);
  };
  outfit.onchange();
+ }
+ if(!model.clips)return;
  const clip=$('clip');
  clip.disabled=true;
  clip.replaceChildren(new Option('Loading animations…',''));
@@ -1103,7 +1146,10 @@ function showPlayerControls(model){
  };
 }
 
-const syncBoarding=chanderGari.bindBoarding($('board'),()=>animal?.driver,()=>pause(false));
+const syncBoarding=chanderGari.bindBoarding($('board'),()=>animal?.driver,()=>{
+ $('driver').checked=false;
+ pause(false);
+});
 function load(){
 
  animal?.dispose();
@@ -1114,14 +1160,19 @@ function load(){
   originalCowBehaviour=
     currentType==='cow'?new Behaviour():null;
 
-  applyAnimalLighting();
+  $('light').oninput();
 
 
  const cfg=config();
 
  animal=models[currentType].create($('quality').value);
  syncBoarding();
- $('playback').hidden=Boolean(animal.driver);
+ selectAsset(currentType,cfg,animal);
+ cameraButtons(animal);
+ if(animal.vehicle){
+  animal.vehicle.setBodyColor($('paint').value);
+  $('driver').checked=$('passenger').checked=false;
+ }
  showPlayerControls(animal);
 
  scene.add(animal.root);
@@ -1185,11 +1236,11 @@ function load(){
 
  display();
  resize();
- view('Free');
+ view('Free',true);
 }
 
 $('model').onchange=()=>{
- if(innerWidth<=800)document.body.classList.remove('open');
+ try{history.replaceState(null,'','#'+$('model').value)}catch{}
  load();
 };
 
@@ -1199,10 +1250,11 @@ $('pause').onclick=()=>pause(!paused);
 
 $('reset').onclick=()=>{
 
- $('speed').value=1;
- $('speedValue').textContent='1.0×';
-
+ const mode=animal.animation;
+ const libraryClip=$('clip').value;
  load();
+ animal.setAnimation(mode);
+ if(libraryClip&&animal.clips)animal.clips.then(()=>{$('clip').value=libraryClip});
 };
 
 $('speed').oninput=()=>{
@@ -1213,6 +1265,7 @@ $('speed').oninput=()=>{
   n.toFixed(
    Number.isInteger(n*10)?1:2
   )+'×';
+ $('rate').textContent=$('speedValue').textContent;
 };
 
 
@@ -1233,42 +1286,28 @@ $('auto').onchange=()=>{
  pause(false);
 };
 
-for(const id of ['wire','env','shadows']){
- $(id).onchange=display;
-}
-
-function syncControls(){
- $('menu').setAttribute('aria-expanded',String($('panel').offsetWidth>0));
- $('clean').setAttribute('aria-pressed',String(document.body.classList.contains('clean')));
- resize();
-}
-
-$('performance').onclick=()=>{
- $('metrics').hidden=!$('metrics').hidden;
- $('performance').setAttribute('aria-expanded',String(!$('metrics').hidden));
+for(const id of ['wire','env','shadows','grid','background'])$(id).oninput=display;
+$('light').oninput=()=>{
+ applyAnimalLighting();
+ for(const lamp of [sun,hemisphere,fill])lamp.intensity*=Number($('light').value);
 };
-
-$('menu').onclick=()=>{
- document.body.classList.toggle(innerWidth<=800?'open':'collapsed');
- syncControls();
+$('rotate').onchange=()=>{
+ orbit.autoRotate=$('rotate').checked;
+ $('turn').setAttribute('aria-pressed',String(orbit.autoRotate));
+ if(interior&&orbit.autoRotate)view();
 };
-
-$('clean').onclick=()=>{
- document.body.classList.toggle('clean');
- syncControls();
+$('paint').oninput=()=>animal.vehicle.setBodyColor($('paint').value);
+$('passenger').onchange=()=>animal.vehicle.setDoorOpen(Number($('passenger').checked),'passenger');
+$('inspect').onclick=()=>view('Passenger interior');
+$('fit').onclick=()=>view('Fit');
+$('png').onclick=$('capture').onclick=$('snap').onclick=()=>{
+ renderer.render(scene,camera);
+ const link=document.createElement('a');
+ link.download=currentType+'.png';
+ link.href=renderer.domElement.toDataURL();
+ link.click();
 };
-
-window.addEventListener('keydown',e=>{
- if(e.key==='Escape'){
-  document.body.classList.remove('open','clean');
-  $('metrics').hidden=true;
-  $('performance').setAttribute('aria-expanded','false');
-  syncControls();
- }
-});
-
-window.addEventListener('resize',syncControls);
-
+window.addEventListener('resize',resize);
 $('download').onclick=()=>downloadStandalone();
 
 // ============================================
@@ -1349,10 +1388,13 @@ function behaviour(dt){
 // START LIBRARY
 // ============================================
 
-const initialModel=location.hash.slice(1) || $('model').dataset.initial;
-if(Object.hasOwn(models,initialModel)) $('model').value=initialModel;
-load();
-syncControls();
+function selectFromUrl(){
+ const key=[location.hash.slice(1),$('model').dataset.initial,saved('model')].find(k=>Object.hasOwn(models,k));
+ if(key)$('model').value=key;
+ load();
+}
+window.addEventListener('hashchange',selectFromUrl);
+selectFromUrl();
 
 $('loading')?.remove();
 
@@ -1383,7 +1425,10 @@ function frame(now){
   if(!animal.driver)behaviour(scaledTime);
 
   animal.update(scaledTime);
-  if(animal.driver)syncBoarding();
+  if(animal.driver){
+   if(!animal.driver.busy&&$('driver').checked)animal.vehicle.setDoorOpen(1);
+   animal.driver.hideHead(currentView==='Driver interior'&&animal.driver.progress>.65);
+  }
  }
 
  motion.subVectors(position,oldPosition);
@@ -1391,6 +1436,7 @@ function frame(now){
  camera.position.add(motion);
 
  orbit.target.add(motion);
+ animateCamera(now);
 
  orbit.update();
 
@@ -1452,6 +1498,15 @@ if(water.visible){
 
   if(currentType==='crocodile')display();
   lastMode=animal.animation;
+  if(animal.driver){
+   syncBoarding();
+   $('driver').disabled=animal.driver.busy;
+   if(interior&&!animal.driver.busy)view(currentView);
+  }
+  const label=Array.from($('animations').children).find(b=>b.dataset.mode===lastMode)?.textContent||
+   lastMode.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+  $('action').textContent=label;
+  $('mode').replaceChildren($('mode').firstChild,label);
   if(animal.clips && $('clip').value!==lastMode) $('clip').value='';
 
   for(const button of $('animations').children){
@@ -1478,6 +1533,7 @@ if(water.visible){
    frames*1000/(now-sample)
   );
 
+  $('stats').textContent=$('fps').textContent+' FPS';
   $('tris').textContent=
    renderer.info.render.triangles
     .toLocaleString('en-US');

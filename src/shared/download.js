@@ -1,5 +1,7 @@
 // Inline local modules so the downloaded HTML keeps the same standalone behavior.
 const entryUrl = new URL('./src/main.js', document.baseURI);
+// Keep a pristine shell so repeated exports never include generated UI or a canvas.
+const shell = document.documentElement.cloneNode(true);
 const cache = new Map();
 
 function base64(text) {
@@ -42,7 +44,10 @@ function readDataUrl(blob) {
 
 export async function downloadStandalone() {
  try {
-  const page = document.documentElement.cloneNode(true);
+  const page = shell.cloneNode(true);
+  page.querySelector('#model').dataset.initial = document.getElementById('model').value;
+  page.querySelector('#outfit').dataset.initial = document.getElementById('wardrobe').hidden &&
+   !document.querySelector('[aria-controls="wardrobe"]:not([hidden])') ? '' : document.getElementById('outfit').value;
   const script = page.querySelector('script[type="module"][src]');
   if (script) {
    const css = page.querySelector('link[rel="stylesheet"]');
@@ -61,12 +66,6 @@ export async function downloadStandalone() {
    data.id = 'childMotionData';
    data.textContent = await readDataUrl(await glb.blob());
    script.before(data);
-   page.querySelector('body > canvas')?.remove();
-   const selector = page.querySelector('#model');
-   selector.dataset.initial = document.getElementById('model').value;
-   selector.replaceChildren();
-   page.querySelector('#outfit').dataset.initial = document.getElementById('outfit').value;
-   page.querySelector('#views').replaceChildren();
    const entry = await inlineModule(entryUrl);
    script.removeAttribute('src');
    script.textContent = `import '${entry}';`;
@@ -79,7 +78,7 @@ export async function downloadStandalone() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'threejs-3D-models.html';
+  link.download = '3D-Model-Studio.html';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
  } catch (error) {

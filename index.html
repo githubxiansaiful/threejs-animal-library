@@ -5,7 +5,11 @@
 <meta name="viewport"
  content="width=device-width,initial-scale=1">
 
-<title>3D Model Viewer</title>
+<title>3D Model Studio</title>
+<meta name="description" content="Explore a 3D model library, preview animation, inspect materials and save interactive models with 3D Model Studio.">
+<meta name="application-name" content="3D Model Studio">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237cbaff' d='M16 1 30 9 16 17 2 9Z'/%3E%3Cpath fill='%234187ff' d='M2 11 15 18.5V32L2 24Z'/%3E%3Cpath fill='%232454cf' d='M30 11 17 18.5V32L30 24Z'/%3E%3C/svg%3E">
 
 <script type="importmap">
 {
@@ -26,66 +30,94 @@
 </div>
 
 <header>
- <select id="model" aria-label="Select model"></select>
- <button id="download" title="Download complete HTML" aria-label="Download complete HTML" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"/></svg></button>
+ <strong><img alt="" width="26" height="26">3D Model Studio</strong>
+ <nav id="tools" aria-label="Studio tools"></nav>
+ <button id="clean" data-icon="focus" title="Presentation mode"></button>
 </header>
-
-<div class="toolbar">
- <button id="performance" title="Performance" aria-label="Performance" aria-controls="metrics" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19v-6 M12 19V5 M19 19V9"/></svg></button>
- <button id="clean" title="Focus mode" aria-label="Focus mode" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5"/></svg></button>
- <button id="menu" title="Controls" aria-label="Controls" aria-controls="panel" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M14 4v16 M17 9h1 M17 12h1"/></svg></button>
-</div>
-
-<div id="metrics" class="metrics" hidden>
- <span><b id="fps">&mdash;</b> FPS</span>
- <span><b id="tris">&mdash;</b> Triangles</span>
- <span><b id="calls">&mdash;</b> Draw calls</span>
-</div>
-
-<aside id="panel" aria-label="Model controls">
- <section id="wardrobe" hidden>
-  <label for="outfit">Wardrobe</label>
-  <select id="outfit"></select>
+<main>
+ <section id="assets" hidden>
+  <h2>Assets <small id="count"></small></h2>
+  <select id="model" hidden></select>
+  <input type="search" id="search" placeholder="Search models or categories" aria-label="Search models or categories">
+  <div id="tree"></div>
  </section>
-
- <section id="playback">
-  <div class="row">
-   <h2>Animation</h2>
-   <label class="switch">Auto <input type="checkbox" id="auto"></label>
-  </div>
+ <section id="playback" hidden>
+  <h2>Animation</h2>
+  <label id="autoRow">Automatic playback <input type="checkbox" id="auto"></label>
   <div id="animations" class="grid"></div>
-  <div id="motionLibrary" hidden>
-   <select id="clip" aria-label="Quaternius animation library"></select>
-  </div>
-  <label class="row speed" for="speed">Speed <output id="speedValue">1.0&times;</output></label>
+  <label id="motionLibrary" hidden>Animation library<select id="clip"></select></label>
+  <label for="speed">Playback speed <output id="speedValue">1.0×</output></label>
   <input id="speed" type="range" min=".25" max="2" step=".05" value="1">
-  <div class="actions">
-   <button id="pause">Pause</button>
-   <button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6 M4 4v6h6"/></svg>Reset</button>
-  </div>
+  <div class="grid"><button id="pause">Pause</button><button id="reset">Restart</button></div>
  </section>
-
- <section>
-  <div class="row">
-   <h2>Display</h2>
-   <select id="quality" aria-label="Quality">
-    <option>High</option>
-    <option>Medium</option>
-    <option>Low</option>
-   </select>
-  </div>
-  <div class="options">
-   <label>Shadows <input id="shadows" type="checkbox" checked></label>
-   <label>Environment <input id="env" type="checkbox" checked></label>
-   <label>Wireframe <input id="wire" type="checkbox"></label>
-   <label>Skeleton <input id="bones" type="checkbox"></label>
-  </div>
+ <section id="wardrobe" hidden><h2>Wardrobe</h2><select id="outfit" aria-label="Wardrobe"></select></section>
+ <section id="vehicle" hidden>
+  <h2>Vehicle</h2>
+  <label>Body paint<input type="color" id="paint" value="#08786c"></label>
+  <label>Driver door<input id="driver" type="checkbox"></label>
+  <label>Passenger door<input id="passenger" type="checkbox"></label>
+  <button id="inspect">Inspect interior</button>
  </section>
+ <section id="camera" hidden>
+  <h2>Camera</h2><div id="views" class="grid"></div>
+  <label>Auto rotate<input id="rotate" type="checkbox"></label>
+  <button id="capture">Save screenshot</button>
+ </section>
+ <section id="display" hidden>
+  <h2>Display</h2>
+  <label>Quality<select id="quality"><option>High</option><option>Medium</option><option>Low</option></select></label>
+  <label>Wireframe<input id="wire" type="checkbox"></label>
+  <label>Skeleton<input id="bones" type="checkbox"></label>
+  <label>Shadows<input id="shadows" type="checkbox" checked></label>
+ </section>
+ <section id="environment" hidden>
+  <h2>Environment</h2>
+  <label>Show scenery<input id="env" type="checkbox"></label>
+  <label>Studio background<input id="background" type="color" value="#343942"></label>
+  <label>Floor grid<input id="grid" type="checkbox" checked></label>
+  <label>Lighting<input id="light" type="range" min=".35" max="1.8" step=".05" value="1"></label>
+ </section>
+ <section id="metrics" hidden>
+  <h2>Performance</h2>
+  <div>Frames per second<b id="fps">—</b></div>
+  <div>Triangles<b id="tris">—</b></div>
+  <div>Draw calls<b id="calls">—</b></div>
+ </section>
+ <section id="export" hidden>
+  <h2>Export</h2><button id="download">Download complete HTML</button>
+  <button id="png">Save screenshot (PNG)</button>
+ </section>
+ <section id="settings" hidden>
+  <h2>Settings</h2>
+  <label>Theme<select id="theme"><option>Dark</option><option>Light</option></select></label>
+  <label>Compact toolbar<input id="compact" type="checkbox"></label>
+  <label>Viewport shortcuts<input id="shortcuts" type="checkbox" checked></label>
+  <button id="present">Presentation mode</button>
+ </section>
+ <section id="more" hidden><h2>More tools</h2><nav id="extra"></nav></section>
+</main>
+<aside id="quick">
+ <button id="angle" data-icon="cube" title="Camera views"><span id="angleName">Free Orbit</span></button>
+ <div>
+  <button id="fit" data-icon="fit" title="Fit model to view"></button>
+  <button id="turn" data-icon="rotate" title="Auto rotate"></button>
+  <button id="snap" data-icon="photo" title="Save screenshot"></button>
+ </div>
 </aside>
-
+<div id="dock">
+ <button id="board" hidden aria-live="polite"></button>
+ <div id="transport">
+  <button id="restart" data-icon="restart" title="Restart animation"></button>
+  <button id="play" data-icon="pause" title="Pause"></button>
+  <button id="motion"><span id="action"></span></button>
+  <button id="rate" title="Playback speed">1.0×</button>
+ </div>
+</div>
 <footer>
- <button id="board" hidden aria-live="polite">F &middot; Enter vehicle</button>
- <nav id="views" aria-label="Camera views"></nav>
+ <span data-icon="cube" id="assetName"></span><span id="category"></span>
+ <span id="mode" data-icon="play"></span>
+ <span id="preset" data-icon="display"></span>
+ <span id="stats">— FPS</span>
 </footer>
 
 <script>

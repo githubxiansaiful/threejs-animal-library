@@ -15,7 +15,7 @@ export function create(quality){
  root.add(vehicle.root,driver.root);
  root.traverse(o=>{if(o.isMesh)parts.push(o);});
  return {
-  root,parts,bones:driver.actor.bones,driver,velocity:0,
+  root,parts,vehicle,bones:driver.actor.bones,driver,velocity:0,
   get animation(){return driver.busy?'boarding':driver.seated?'seated':'idle';},
   update:driver.update,
   dispose(){driver.dispose();vehicle.dispose();root.removeFromParent();}
@@ -32,7 +32,7 @@ export function bindBoarding(button,current,onStart=()=>{}){
  }
  button.onclick=toggle;
  window.addEventListener('keydown',e=>{
-  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.code!=='KeyF'||e.target.isContentEditable)return;
+  if(e.target.matches?.('input,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.code!=='KeyF'||e.target.isContentEditable)return;
   if(current()){e.preventDefault();toggle();}
  });
  function refresh(){
