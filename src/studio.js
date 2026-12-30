@@ -107,7 +107,10 @@ export function studio(groups){
   button.setAttribute('aria-controls',id);
   button.setAttribute('aria-expanded','false');
   button.innerHTML=icon(id)+'<span>'+name+'</span>';
-  const detail={assets:'assetName',playback:'action',display:'preset',metrics:'stats',vehicle:'vehicleState'}[id];
+  const detail={
+   assets:'assetName',playback:'action',camera:'cameraView',display:'preset',
+   environment:'sceneName',metrics:'stats',vehicle:'vehicleState'
+  }[id];
   if(detail){
    const status=document.createElement('small');
    status.id=detail;

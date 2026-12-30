@@ -445,6 +445,13 @@ const cabin={'Driver interior':'DriverCamera','Passenger interior':'PassengerCam
 const angles={'Front three-quarter':[.84,.169,.72],'Rear three-quarter':[-.81,.24,.78],
  Right:[0,.105,1],Left:[0,.105,-1]};
 
+function updateCameraLabel(){
+ const label=orbit.autoRotate?'Auto rotate':currentView==='Free'?'Orbit':currentView;
+ const status=$('cameraView');
+ status.textContent=label.replace('three-quarter','¾').replace(' interior',' seat');
+ status.closest('button').title='Camera · '+label;
+}
+
 function view(name='Free',instant=false){
  const wasInside=interior;
  interior=Object.hasOwn(cabin,name);
@@ -454,6 +461,7 @@ function view(name='Free',instant=false){
  if(wasInside!==interior)resize();
  for(const b of $('views').children)b.classList.toggle('active',b.dataset.view===name);
  currentView=name;
+ updateCameraLabel();
  if(interior){
   $('rotate').checked=false;
   $('rotate').onchange();
@@ -592,6 +600,7 @@ orbit.addEventListener('start',()=>{
  transition=null;
  if(interior)return;
  currentView='Free';
+ updateCameraLabel();
  for(const b of $('views').children)b.classList.remove('active');
 });
 
@@ -930,6 +939,9 @@ function display(){
  scene.fog=pasture.visible?fog:null;
 
  const studioMode=!$('env').checked;
+ const sceneName=studioMode?'Studio':underwater?'Underwater':'Pasture';
+ $('sceneName').textContent=sceneName;
+ $('sceneName').closest('button').title='Environment · '+sceneName;
  grid.visible=studioMode&&$('grid').checked;
  floor.visible=studioMode&&$('shadows').checked;
  for(const id of ['background','grid'])$(id).parentElement.hidden=!studioMode;
@@ -1337,6 +1349,7 @@ $('light').oninput=()=>{
 $('rotate').onchange=()=>{
  orbit.autoRotate=$('rotate').checked;
  if(interior&&orbit.autoRotate)view();
+ updateCameraLabel();
 };
 $('paint').oninput=()=>animal.vehicle.setBodyColor($('paint').value);
 $('passenger').onchange=()=>animal.vehicle.setDoorOpen(Number($('passenger').checked),'passenger');

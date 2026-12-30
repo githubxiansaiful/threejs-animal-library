@@ -43,14 +43,24 @@ header{inset:0 0 auto;height:var(--bar);padding:0 20px;gap:15px;border:0;border-
 strong{font-size:17px;font-weight:720;letter-spacing:-.65px;gap:10px}
 strong img{width:28px;height:28px}
 nav{gap:3px}
-#tools button{font-size:13px;font-weight:530}
+#tools button{font-size:13px;font-weight:530;padding-inline:7px}
 #tools{flex:1}
 #tools button,#clean{border-radius:7px}
+#tools button>svg,#clean svg{
+ width:35px;height:35px;padding:7px;border-radius:9px;
+ background:color-mix(in srgb,currentColor 9%,transparent);
+ transition:background-color .15s;
+}
+#tools button:is(:hover,[aria-expanded=true])>svg,#clean:hover svg{
+ background:var(--line);
+}
+#tools [aria-controls=assets]>svg{
+ background:color-mix(in srgb,currentColor 14%,transparent);
+}
 #tools [aria-controls=export]{margin-left:auto}
 #tools [aria-controls=assets]{margin-right:5px}
 #tools [aria-controls=settings] span{display:none}
 #tools [aria-controls=settings],#clean{width:38px;padding:0}
-#clean svg,#tools [aria-controls=settings] svg{width:20px;height:20px}
 #clean{position:relative}
 #clean:before{content:"";position:absolute;left:-8px;height:19px;border-left:1px solid var(--line)}
 #tools [aria-controls=assets]:after,summary:before{
@@ -189,7 +199,7 @@ nav button small{
  overflow:hidden;text-overflow:ellipsis;max-width:105px;margin-top:1px;
 }
 #tools button:has(small){height:44px}
-#tools :is(#action,#vehicleState){width:78px}
+#tools :is(#action,#vehicleState,#cameraView){width:78px}
 #tools #assetName{width:105px}
 #stats{font-variant-numeric:tabular-nums}
 #extra button small{max-width:80px}
@@ -246,21 +256,23 @@ nav button small{
  section .dismiss{min-height:36px;width:36px}
  select option{min-height:42px}
 }
-@media(max-width:1370px){
- #tools button{padding:0 8px;gap:6px}
+@media(max-width:1430px){
+ #tools button{padding:0 5px;gap:6px}
 }
-@media(max-width:1240px){
+@media(max-width:1360px){
  #tools button span{display:none}
  #tools button:has(small){height:38px}
  #tools button small{display:none}
- #tools button{width:42px}
- #tools svg{width:19px;height:19px}
+ #tools button{width:42px;padding:0}
 }
-@media(min-width:875px) and (max-width:1240px){
- #tools button:is([aria-controls=assets],[aria-controls=playback],[aria-controls=camera]){width:auto}
+@media(min-width:1024px) and (max-width:1360px){
+ #tools button:is([aria-controls=assets],[aria-controls=playback],[aria-controls=camera]){width:auto;padding-inline:5px}
  #tools button:is([aria-controls=assets],[aria-controls=playback],[aria-controls=camera]) span{display:inline}
+ #tools button:has(small){height:44px}
+ #tools button small{display:block}
 }
 .compact #tools button span,.compact #tools button:after{display:none}
+.compact #tools button{padding-inline:0;width:38px}
 @media(max-width:970px){
  :root{--edge:12px}
 }
@@ -270,7 +282,8 @@ nav button small{
  strong{font-size:clamp(12px,3.65vw,15px);gap:5px;margin-right:auto}
  strong img{width:20px;height:20px}
  #tools{flex:none;gap:0}
- #tools button,#clean{width:clamp(30px,9.7vw,42px);height:38px;margin:0!important;padding:0}
+ #tools button,.compact #tools button,#clean{width:clamp(30px,9.7vw,42px);height:38px;margin:0!important;padding:0}
+ #tools button>svg,#clean svg{width:30px;height:30px;padding:6px}
  #clean:before,#tools [aria-controls=assets]:after{display:none}
  section{top:auto;bottom:6px;left:6px!important;width:calc(100% - 12px);max-height:calc(100dvh - 70px)}
  section button,summary,select,label{min-height:42px}
